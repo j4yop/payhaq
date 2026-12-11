@@ -1,0 +1,21 @@
+"""Synthetic payslip generation for PayHaq."""
+
+from .errors import ERROR_TYPES, applicable_errors, inject_random_error
+from .generate import build_prompt, generate_dataset
+from .payroll import build_payslip, recalculate
+from .profiles import Profile, random_profile
+from .render import render_compact, render_text
+
+__all__ = [
+    "ERROR_TYPES",
+    "Profile",
+    "applicable_errors",
+    "build_payslip",
+    "build_prompt",
+    "generate_dataset",
+    "inject_random_error",
+    "random_profile",
+    "recalculate",
+    "render_compact",
+    "render_text",
+]

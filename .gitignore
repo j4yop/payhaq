@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data and artifacts
+data/*.jsonl
+data/*.csv
+data/*.parquet
+data/*.pdf
+artifacts/*
+!artifacts/.gitkeep
+models/
+checkpoints/
+*.safetensors
+*.bin
+*.gguf
+
+# Generated payslips
+samples/*.pdf
+samples/*.txt
+!samples/*.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.tmp

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220" role="img" aria-label="PayHaq">
+  <rect width="720" height="220" rx="28" fill="#1E1B4B"/>
+  <text x="44" y="138" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="82" font-weight="700" letter-spacing="-2" fill="#FFF7ED">payhaq</text>
+  <circle cx="610" cy="101" r="30" fill="none" stroke="#FF9933" stroke-width="9"/>
+  <line x1="632" y1="123" x2="660" y2="151" stroke="#FF9933" stroke-width="9" stroke-linecap="round"/>
+  <text x="46" y="180" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="500" fill="#A5B4FC">Your payslip owes you.</text>
+</svg>

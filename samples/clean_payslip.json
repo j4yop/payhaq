@@ -1,0 +1,107 @@
+{
+  "employee": {
+    "name": "Ravi Kumar",
+    "employee_id": "EMP-1042",
+    "designation": "Software Engineer",
+    "department": "Engineering",
+    "date_of_joining": "2024-04-01",
+    "pan": "XXXXX1234X",
+    "uan": "101042104210",
+    "esi_number": "",
+    "bank_account_masked": "XXXXXX1042"
+  },
+  "employer": {
+    "name": "Acme Technologies Pvt Ltd",
+    "address": "Bengaluru, Karnataka",
+    "pf_code": "KN/BNG/0000000",
+    "esic_code": "00000000000000000"
+  },
+  "pay_month": "2026-11",
+  "pay_date": "2026-11-30",
+  "days_in_month": 30,
+  "paid_days": 30,
+  "lop_days": 0,
+  "earnings": [
+    {
+      "label": "Basic Salary",
+      "amount": 30000.0,
+      "kind": "earning"
+    },
+    {
+      "label": "Dearness Allowance",
+      "amount": 3000.0,
+      "kind": "earning"
+    },
+    {
+      "label": "House Rent Allowance",
+      "amount": 12000.0,
+      "kind": "earning"
+    },
+    {
+      "label": "Special Allowance",
+      "amount": 8000.0,
+      "kind": "earning"
+    },
+    {
+      "label": "Conveyance",
+      "amount": 1600.0,
+      "kind": "earning"
+    },
+    {
+      "label": "Overtime",
+      "amount": 2200.0,
+      "kind": "earning"
+    }
+  ],
+  "deductions": [
+    {
+      "label": "Provident Fund (Employee)",
+      "amount": 3000.0,
+      "kind": "deduction"
+    },
+    {
+      "label": "ESI (Employee)",
+      "amount": 0.0,
+      "kind": "deduction"
+    },
+    {
+      "label": "Professional Tax",
+      "amount": 200.0,
+      "kind": "deduction"
+    },
+    {
+      "label": "TDS",
+      "amount": 2000.0,
+      "kind": "deduction"
+    },
+    {
+      "label": "Loan / Advance",
+      "amount": 0.0,
+      "kind": "deduction"
+    }
+  ],
+  "employer_contributions": [
+    {
+      "label": "Employer PF",
+      "amount": 3000.0,
+      "kind": "employer"
+    },
+    {
+      "label": "Employer ESI",
+      "amount": 0.0,
+      "kind": "employer"
+    }
+  ],
+  "gross": 56800.0,
+  "net": 51600.0,
+  "overtime_hours": 8.0,
+  "overtime_rate": 275.0,
+  "state": "Karnataka",
+  "zone": "Zone 1",
+  "scheduled_employment": "Shops and Commercial Establishments",
+  "skill_category": "Skilled",
+  "basic": 30000.0,
+  "da": 3000.0,
+  "lwf_applicable": true,
+  "pf_consent_for_higher_wages": false
+}
