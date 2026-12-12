@@ -79,6 +79,17 @@ def attach_adapter(model: Any, adapter_dir: Path) -> int:
             converted[rest[: -len(".lora_B.weight")] + ".lora_b"] = value.T
     if not converted:
         raise ValueError(f"no PEFT LoRA tensors found in {adapter_dir}")
+    params = dict(text_model.named_parameters())
+    missing = [key for key in converted if key not in params]
+    if missing:
+        raise ValueError(f"adapter keys do not match the MLX model: {missing[:3]}")
+    bad_shape = [
+        key
+        for key, value in converted.items()
+        if tuple(params[key].shape) != tuple(value.shape)
+    ]
+    if bad_shape:
+        raise ValueError(f"adapter shapes do not match the MLX model: {bad_shape[:3]}")
     text_model.load_weights(list(converted.items()), strict=False)
     mx.eval(text_model.parameters())
     return len(converted)
