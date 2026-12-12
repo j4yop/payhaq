@@ -39,7 +39,10 @@ def missing_form_v_fields(payslip: Payslip) -> list[str]:
     if payslip.net <= 0:
         missing.append("net wages")
 
-    overtime_earning = any("overtime" in line.label.lower() for line in payslip.earnings)
+    overtime_earning = any(
+        "overtime" in line.label.lower() and line.amount > 0
+        for line in payslip.earnings
+    )
     if overtime_earning and payslip.overtime_hours <= 0:
         missing.append("overtime hours")
 

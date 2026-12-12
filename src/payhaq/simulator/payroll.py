@@ -8,7 +8,7 @@ from ..rules.esi import employee_esi, employer_esi
 from ..rules.overtime import ordinary_hourly_rate, overtime_pay
 from ..rules.pf import employee_pf, employer_pf
 from ..rules.pt import karnataka_pt
-from ..schema import Employee, Employer, Line, Payslip
+from ..schema import Employee, Employer, Line, Payslip, set_line_amount
 from .profiles import Profile
 
 
@@ -98,3 +98,25 @@ def recalculate(payslip: Payslip) -> Payslip:
         payslip.gross - sum(line.amount for line in payslip.deductions), 2
     )
     return payslip
+
+
+def refresh_esi_pt(payslip: Payslip) -> Payslip:
+    """Keep ESI and PT consistent after a change to gross wages.
+
+    Overtime changes gross; ESI eligibility/amount and PT can change with
+    it. Refresh those lines so the only finding is the intended overtime
+    error, not a stale secondary one.
+    """
+
+    month = int(payslip.pay_month.split("-")[1])
+    set_line_amount(payslip.deductions, "esi", employee_esi(payslip.gross), "deduction")
+    set_line_amount(
+        payslip.deductions,
+        "professional tax",
+        karnataka_pt(payslip.gross, month),
+        "deduction",
+    )
+    for line in payslip.employer_contributions:
+        if "esi" in line.label.lower():
+            line.amount = employer_esi(payslip.gross)
+    return recalculate(payslip)

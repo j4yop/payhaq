@@ -54,5 +54,34 @@ def test_overtime_error_is_detected():
     assert audit.total_underpayment > 0
 
 
+def test_overtime_error_does_not_create_secondary_esi_error():
+    low_wage = Profile(
+        name="Meena",
+        employee_id="EMP-2001",
+        designation="Sales Associate",
+        department="Retail",
+        basic=11_000.0,
+        da=0.0,
+        hra=4_400.0,
+        special_allowance=3_000.0,
+        conveyance=1_600.0,
+        overtime_hours=8.0,
+        days_in_month=30,
+        paid_days=30,
+        lop_days=0,
+        zone="Zone 3",
+        skill_category="Unskilled",
+        tds=0.0,
+        loan=0.0,
+        month=11,
+        year=2026,
+    )
+    payslip = build_payslip(low_wage)
+    broken, _ = inject_overtime_not_double(payslip)
+    audit = audit_payslip(broken)
+    types = {f.error_type for f in audit.findings}
+    assert types == {"overtime_not_double"}, types
+
+
 def test_indian_formatting():
     assert format_inr(123456.78) == "₹1,23,456.78"

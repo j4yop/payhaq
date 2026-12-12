@@ -4,7 +4,7 @@
 
 PayHaq is an India-first payslip auditor. Upload an Indian payslip; PayHaq checks PF, ESI, professional tax, TDS, minimum wage, overtime, and missed tax breaks — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter.
 
-> **Status:** Stage 0–1 scaffold (11 Dec 2026). The rule engine, simulator, schema, and tests are in place. Model training, the live demo, and the open release are the next stages.
+> **Status:** Stage 2 complete; Stage 3 baseline complete (12 Dec 2026). The rule engine, 2,000-row mixed dataset, adversarial holdout, and baseline harness are in place. The regex baseline is 100% on the clean template and **0% on the adversarial layout** — the real extraction task. The local 0.5B is too weak; the **4B base + calculator** smoke test is the remaining Stage 3 gate. Model training, the live demo, and the open release are next.
 
 ---
 
@@ -73,6 +73,8 @@ The stage-wise plan is in [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The short vers
 | **5** | Gradio demo, samples, Hindi toggle, evidence pack | Demo works logged out |
 | **6** | HF + Kaggle release, model card, repro | Links public and tested |
 | **7** | Idea description, video, submission | Submitted by 16 Dec |
+
+The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): the regex baseline is perfect on the clean template and fails on the unseen noisy layout, which is the model's real job.
 
 ## The model vs the rules
 

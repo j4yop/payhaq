@@ -20,6 +20,7 @@ venv/
 
 # Data and artifacts
 data/*.jsonl
+data/*.json
 data/*.csv
 data/*.parquet
 data/*.pdf

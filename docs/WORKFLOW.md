@@ -1,5 +1,7 @@
 # PayHaq — Stage-Wise Build Workflow
 
+> **Progress (12 Dec 2026):** Stage 0–1 done. Stage 2 done: 2,000 mixed training rows, 250 dev, 250 in-generator test, 30 adversarial out-of-generator, 200 clean controls, 0 validation errors. Stage 3 regex baseline done: 100% on the clean template, 0% on the adversarial layout. The **4B base + calculator** smoke test is still pending; training starts only after it.
+
 **Today:** 11 December 2026
 **Submission window:** 10–17 December 2026, 11:59 PM IST
 **Target submission:** **16 December 2026** (leave 17 Dec as buffer only)
@@ -64,20 +66,21 @@ gh repo view j4yop/payhaq --web
 
 ## Stage 1 — Rule pack, schema, gold set
 
-**Goal:** a trustworthy rule pack and a 20-payslip gold set that the whole build is measured against.
+**Goal:** a trustworthy rule pack, a 20-case gold set, and 5 hand-computed spot checks that the whole build is measured against.
 
 **Tasks:**
 - [x] Define `Payslip`, `Finding`, `Audit` in `src/payhaq/schema.py`.
 - [x] Implement PF, ESI, Karnataka PT, overtime, minimum wage, Form V.
 - [x] Implement the deterministic audit engine.
 - [x] Add unit tests for each rule.
-- [ ] Hand-compute 20 payslips (10 clean, 10 with one error) and add them to `tests/gold/`.
-- [ ] Add a gold-set test that asserts the exact finding type and rupee delta.
-- [ ] Freeze the v0 error taxonomy: PF wrong base, ESI wrongly deducted, PT wrong, overtime not 2×, unauthorised deduction, Form V missing.
-- [ ] Write `docs/RULES.md` with the exact citations and the date-versioned constants.
-- [ ] Note the **rules the model must not do**: arithmetic, tax tables, statutory ceilings. The model extracts and localizes; the engine calculates.
+- [x] Add 20 deterministic gold cases in `tests/gold_cases.py` (10 clean, 10 error including combined).
+- [x] Add 5 hand-computed spot checks in `tests/test_hand_gold.py`.
+- [x] Add a gold-set test that asserts the exact finding type and rupee delta.
+- [x] Freeze the v0 error taxonomy: PF wrong base, ESI wrongly deducted, PT wrong, overtime not 2×, unauthorised deduction, Form V missing.
+- [x] Write `docs/RULES.md` with the exact citations and the date-versioned constants.
+- [x] Note the **rules the model must not do**: arithmetic, tax tables, statutory ceilings. The model extracts and localizes; the engine calculates.
 
-**Deliverables:** rule engine, 20 gold payslips, `docs/RULES.md`.
+**Deliverables:** rule engine, 20 gold cases, 5 hand-computed checks, `docs/RULES.md`.
 
 **Acceptance:** 20/20 gold payslips produce the expected finding type and delta; `pytest` green.
 
@@ -127,7 +130,7 @@ gh repo view j4yop/payhaq --web
 - [ ] Run the base model (Qwen3.5-4B or Gemma 3 4B) on 50 payslips with the same prompt; record **field-extraction F1** and **finding F1**.
 - [ ] Run the **base + Python calculator** baseline on the same 50; record the same metrics.
 - [ ] Run the tuned-model smoke test after Stage 4 begins; compare.
-- [ ] Write the go/no-go note in `artifacts/go_no_go.md`.
+- [ ] Write the go/no-go note in `docs/GO_NO_GO.md`.
 
 **Go/no-go rule:**
 - **Proceed** if the base model's **field-extraction F1 < 0.70** or its **finding F1 < 0.50** on the 50-row smoke set. There is room for a fine-tune to add value.

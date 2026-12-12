@@ -32,6 +32,44 @@ def finding_f1(predicted: list[str], actual: list[str]) -> float:
     return 2 * precision * recall / (precision + recall)
 
 
+def field_f1(parsed_rows: list[Any], gold_rows: list[dict[str, Any]], fields: list[str]) -> float:
+    """Micro field-extraction F1 over string and numeric fields.
+
+    A field is "present" when the gold value is non empty/non zero. A
+    numeric match allows a ₹1 tolerance for rounding.
+    """
+
+    tp = fp = fn = 0
+    for parsed, gold in zip(parsed_rows, gold_rows):
+        for field in fields:
+            gold_value = gold.get(field)
+            parsed_value = getattr(parsed, field, None) if parsed is not None else None
+            if isinstance(gold_value, str):
+                present = bool(gold_value)
+                match = parsed_value == gold_value
+            else:
+                gold_num = float(gold_value or 0)
+                present = gold_num != 0
+                try:
+                    parsed_num = float(parsed_value or 0)
+                except (TypeError, ValueError):
+                    parsed_num = 0.0
+                match = abs(parsed_num - gold_num) <= 1.0
+            if present and match:
+                tp += 1
+            elif present and not match:
+                fn += 1
+            elif not present and not match:
+                fp += 1
+    if tp == 0:
+        return 0.0
+    precision = tp / (tp + fp) if (tp + fp) else 0.0
+    recall = tp / (tp + fn) if (tp + fn) else 0.0
+    if precision + recall == 0:
+        return 0.0
+    return 2 * precision * recall / (precision + recall)
+
+
 def rupee_mae(predicted: list[float], actual: list[float]) -> float:
     if not actual:
         return 0.0
@@ -64,7 +102,7 @@ def evaluate_records(records: list[dict[str, Any]]) -> dict[str, float]:
 
     for row in records:
         payslip = Payslip.from_dict(row["payslip"])
-        expected = json.loads(row["completion"])
+        expected = row["meta"]["gold_audit"]
         audit = audit_payslip(payslip)
         pred_types.extend(f.error_type for f in audit.findings)
         true_types.extend(f["error_type"] for f in expected["findings"])

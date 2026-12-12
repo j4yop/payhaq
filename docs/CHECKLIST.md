@@ -1,5 +1,7 @@
 # PayHaq — Daily Checklist
 
+> **Progress (12 Dec 2026):** Stage 0–1 done. Stage 2 done: 2,000 mixed training rows, 250 dev, 250 in-generator test, 30 adversarial out-of-generator, 200 clean controls, 0 validation errors. Stage 3 regex baseline done: 100% on the clean template, 0% on the adversarial layout. The **4B base + calculator** smoke test is still pending; training starts only after it.
+
 **Target submission:** 16 December 2026. **Deadline:** 17 December 2026, 11:59 PM IST.
 
 ---
@@ -11,8 +13,8 @@
 - [ ] `pytest -q` green.
 - [ ] CI green on GitHub.
 - [ ] Create labels + issues for Stages 1–7.
-- [ ] Hand-compute 20 gold payslips.
-- [ ] Add gold-set tests.
+- [x] Add 20 gold cases + 5 hand-computed spot checks.
+- [x] Add gold-set tests.
 - [ ] Freeze the v0 error taxonomy (6 types).
 - [ ] Write `docs/RULES.md`.
 - [ ] Commit + push.
@@ -29,7 +31,7 @@
 - [ ] Write `docs/DATA_CARD.md`.
 - [ ] Run base model on 50 rows.
 - [ ] Run base + calculator baseline.
-- [ ] Write `artifacts/go_no_go.md`.
+- [ ] Write `docs/GO_NO_GO.md`.
 - [ ] Commit + push.
 
 ## 13 Dec — Stage 4 (run 1)

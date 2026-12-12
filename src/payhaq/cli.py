@@ -9,7 +9,7 @@ from pathlib import Path
 from .eval.metrics import evaluate_records
 from .rules.audit import audit_payslip
 from .schema import Payslip
-from .simulator.generate import generate_dataset
+from .simulator.generate import TEMPLATES, generate_dataset
 
 
 def _audit(path: Path) -> None:
@@ -40,7 +40,10 @@ def main() -> None:
     gen.add_argument("--out", type=Path, default=Path("data/demo.jsonl"))
     gen.add_argument("--clean-out", type=Path, default=None)
     gen.add_argument("--seed", type=int, default=42)
-    gen.add_argument("--template", choices=["standard", "compact"], default="standard")
+    gen.add_argument("--template", choices=TEMPLATES, default="standard")
+    gen.add_argument("--noisy-variant", choices=["train", "test"], default="train")
+    gen.add_argument("--id-prefix", default="payhaq")
+    gen.add_argument("--split-name", default="train")
 
     audit = sub.add_parser("audit", help="Audit one payslip JSON")
     audit.add_argument("path", type=Path)
@@ -56,6 +59,9 @@ def main() -> None:
             args.clean_out,
             seed=args.seed,
             template=args.template,
+            noisy_variant=args.noisy_variant,
+            id_prefix=args.id_prefix,
+            split_name=args.split_name,
         )
         print(json.dumps(stats, indent=2))
     elif args.command == "audit":
