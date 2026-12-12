@@ -9,65 +9,93 @@
 
 | Field | Required | PayHaq |
 |---|---|---|
-| Briefly describe your idea | Yes | See §2 |
-| Kaggle link | Yes | Model + dataset |
-| Hugging Face link | Yes | LoRA + model card |
-| Project GitHub | Optional | `github.com/j4yop/payhaq` (make public) |
-| Instagram / LinkedIn / X | Optional | Add the demo video post |
-| Additional URL | Optional | Demo Space, video |
+| Briefly describe your idea | Yes | §2 |
+| Kaggle link | Yes | Pending `KAGGLE_USERNAME` / `KAGGLE_KEY`; see §5 |
+| Hugging Face link | Yes | Adapter staged in `artifacts/hf-model`; pending `HF_TOKEN` |
+| Project GitHub | Optional | `github.com/j4yop/payhaq` — private now, make public at submission |
+| Instagram / LinkedIn / X | Optional | Demo-video post, if accounts are available |
+| Additional URL | Optional | Public Gradio demo + video asset |
 
 One submission only; no edits after submission.
 
 ---
 
-## 2. Idea description template
+## 2. Idea description
 
 > **PayHaq — every rupee, your right.**
 >
 > Indian payslips are hard to verify. Workers cannot easily check whether PF was calculated on the right base, whether ESI should have been deducted, whether professional tax used the correct Karnataka slab, whether overtime was paid at twice the ordinary rate, or whether the wage slip contains the mandatory Form V fields. Payroll software is built for employers; employees have almost no audit tool.
 >
-> PayHaq reads an Indian payslip and returns a line-by-line audit: the exact rupees owed, the rule that applies, and an “ask HR” letter. It is built on a 4B LoRA model (Qwen3.5-4B) fine-tuned on 2,000 synthetic Karnataka payslips with exact simulator labels. A deterministic rule engine verifies PF, ESI, professional tax, overtime, and Form V, so the model’s extraction is always checked by arithmetic. The model is evaluated on held-out and out-of-generator payslips, with the gap reported.
+> PayHaq reads an Indian payslip and returns a line-by-line audit: the exact rupees owed, the rule that applies, an “ask HR” letter, an evidence pack, and tax-break leads. It is built on a Qwen3.5-4B LoRA model fine-tuned on 2,000 synthetic Karnataka payslips with exact simulator labels. A deterministic rule engine verifies PF, ESI, professional tax, overtime, and Form V, so the model’s extraction is always checked by arithmetic.
+>
+> The model is evaluated on a held-out in-generator split, a 30-row out-of-generator adversarial renderer, and a 200-row clean control. The out-of-generator gap is reported; the local eval is the evidence, not the platform’s unexposed win-rate judge.
 >
 > **Why it matters:** PF/ESI/PT/TDS errors, minimum-wage violations, and delayed wages are common; the Code on Wages universalises rights but enforcement is complaint-driven. PayHaq gives the worker the first move.
 >
-> **Stack:** Adaptive Data (Invent/Forge/Blueprint/Expand), AutoScientist (SFT, 2 iterations), Visualize (error coverage), HF + Kaggle open release.
+> **Stack:** synthetic payroll simulator, deterministic audit engine, Qwen3.5-4B LoRA SFT (3 AutoScientist iterations), Gradio demo, Hugging Face + Kaggle release.
 >
-> **Links:** [Hugging Face] · [Kaggle] · [GitHub] · [Demo] · [90-sec video]
+> **Links:** [Hugging Face] · [Kaggle] · [GitHub] · [Demo] · [31.5-second video]
 >
 > **Disclaimer:** PayHaq is an audit assistant, not legal or tax advice. Karnataka-first; verify the current notification.
 
 ---
 
-## 3. 90-second video script
+## 3. Demo video
+
+**Cut:** 31.5 seconds, 1280×800, English voiceover (Tara, en-IN).
+File: `artifacts/video/payhaq-demo.mp4`.
 
 | Time | Shot | Voiceover |
 |---|---|---|
-| 0–8s | PayHaq logo + tagline | “Your payslip owes you. PayHaq finds what’s missing.” |
-| 8–20s | The problem | “PF on the wrong base. ESI deducted above the ceiling. Overtime paid at 1×. Workers can’t check.” |
-| 20–40s | Upload a sample | “Upload a payslip. PayHaq extracts every line.” |
-| 40–60s | Findings + total | “₹4,250 owed — PF, overtime, professional tax. Here’s the rule.” |
-| 60–75s | Letter | “Here’s the letter to HR. Here’s the evidence pack.” |
-| 75–90s | Release | “Open weights on Hugging Face and Kaggle. Karnataka-first. English and Hindi. PayHaq — every rupee, your right.” |
+| 0–3s | Title: **PayHaq — Your payslip owes you.** | — |
+| 3–10s | PF-error sample; total **₹3,816.00** | “Indian payslips are hard to verify. PF on the wrong base. ESI above the ceiling. Overtime at one times.” |
+| 10–16s | Findings table + rule citation | “PayHaq reads the payslip, extracts every line, and audits it against the Karnataka rule pack.” |
+| 16–22s | Ask-HR letter + evidence pack | “Three thousand eight hundred sixteen rupees owed, with the exact rule. Download the evidence pack, and the ask-HR letter.” |
+| 22–28s | Clean sample + **हिंदी**; no findings | “Switch to Hindi, and a clean payslip reports no findings.” |
+| 28–31.5s | End card | “PayHaq. Every rupee, your right.” |
+
+The recording script is `scripts/record_demo.mjs`; the title/end cards are rendered from HTML.
 
 ---
 
 ## 4. Pre-submit checklist
 
-- [ ] Kaggle link public; model card mirrored.
-- [ ] Hugging Face link public; model card complete.
-- [ ] GitHub repo public (or the release artifacts are public).
-- [ ] Demo Space live; tested logged out.
+- [ ] Tuned eval finished; model card and README tuned rows filled.
+- [ ] Hugging Face adapter/model card public (needs `HF_TOKEN`).
+- [ ] Kaggle model/dataset public (needs `KAGGLE_USERNAME` / `KAGGLE_KEY`).
+- [ ] GitHub repo public; no secrets or PII in history.
+- [ ] Public demo tested logged out; PF = ₹3,816, clean = ₹0, Hindi works.
 - [ ] Video uploaded; link works.
 - [ ] Idea description has the headline result and the out-of-generator gap.
-- [ ] Model card has the eval table.
-- [ ] Data card is in the repo.
 - [ ] All links tested in an incognito window.
 - [ ] Submission screenshot saved.
 - [ ] Submitted by **16 December**.
 
 ---
 
-## 5. Post-submission
+## 5. Release commands
+
+```bash
+cd ~/payhaq
+source .venv/bin/activate
+
+# Hugging Face adapter (needs HF_TOKEN in .env or the environment)
+python scripts/stage_hf_model.py
+python scripts/publish_hf.py \
+  --repo-id j4yop/payhaq-audit-4b \
+  --adapter-dir artifacts/hf-model \
+  --execute
+
+# HF Space (same token)
+python scripts/build_space.py
+# then upload artifacts/space to the Space repo; see docs/DEPLOY.md
+```
+
+Kaggle is the remaining credential gap. If it stays unavailable, submit the HF + GitHub + demo links and state the Kaggle release as pending rather than inventing a link.
+
+---
+
+## 6. Post-submission
 
 - [ ] Share the demo on LinkedIn/X, tag Adaption and HackCulture.
 - [ ] Add the submission link to the repo README.
