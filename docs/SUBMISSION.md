@@ -34,7 +34,7 @@ One submission only; no edits after submission.
 >
 > **Stack:** synthetic payroll simulator, deterministic audit engine, Qwen3.5-4B LoRA SFT (3 AutoScientist iterations), Gradio demo, Hugging Face + Kaggle release.
 >
-> **Links:** [Hugging Face] · [Kaggle] · [GitHub] · [Demo] · [31.5-second video]
+> **Links:** [Hugging Face] · [Kaggle] · [GitHub] · [Demo] · [31.8-second video]
 >
 > **Disclaimer:** PayHaq is an audit assistant, not legal or tax advice. Karnataka-first; verify the current notification.
 
@@ -42,7 +42,7 @@ One submission only; no edits after submission.
 
 ## 3. Demo video
 
-**Cut:** 31.5 seconds, 1280×800, English voiceover (Tara, en-IN).
+**Cut:** 31.8 seconds, 1280×800, English voiceover (Tara, en-IN).
 File: `artifacts/video/payhaq-demo.mp4`.
 
 | Time | Shot | Voiceover |
@@ -52,7 +52,7 @@ File: `artifacts/video/payhaq-demo.mp4`.
 | 10–16s | Findings table + rule citation | “PayHaq reads the payslip, extracts every line, and audits it against the Karnataka rule pack.” |
 | 16–22s | Ask-HR letter + evidence pack | “Three thousand eight hundred sixteen rupees owed, with the exact rule. Download the evidence pack, and the ask-HR letter.” |
 | 22–28s | Clean sample + **हिंदी**; no findings | “Switch to Hindi, and a clean payslip reports no findings.” |
-| 28–31.5s | End card | “PayHaq. Every rupee, your right.” |
+| 28–31.8s | End card | “PayHaq. Every rupee, your right.” |
 
 The recording script is `scripts/record_demo.mjs`; the title/end cards are rendered from HTML.
 
