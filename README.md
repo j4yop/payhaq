@@ -8,13 +8,13 @@ PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks
 
 ![PayHaq demo — the PF-error sample reports ₹3,816 owed](docs/demo.png)
 
-> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform reported `best_win_rate: 0.0`; that is likely an evaluation artifact because the gold JSON runs up to 980 tokens and the platform's generation cap is not exposed. The local MLX evaluation uses a 1100-token cap and is running now. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
+> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform reported `best_win_rate: 0.0`; that is likely an evaluation artifact because the gold JSON runs up to 980 tokens and the platform's generation cap is not exposed. The local MLX evaluation uses a 1100-token cap and is running now. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (numeric-field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
 
 ---
 
 ## Why
 
-Indian payslips are hard to verify. Workers cannot easily check whether PF was calculated on the right base, whether ESI should have been deducted, whether professional tax used the correct state slab, whether TDS matches the chosen regime, whether overtime was paid at twice the ordinary rate, or whether the basic/DA structure complies with the Code on Wages.
+Indian payslips are hard to verify. Workers cannot easily check whether PF was calculated on the right base, whether ESI should have been deducted, whether professional tax used the correct state slab, whether the TDS needs reconciliation with Form 26AS/AIS, whether overtime was paid at twice the ordinary rate, or whether the basic/DA structure complies with the Code on Wages.
 
 Payroll software is built for employers. Employees have almost no tool to audit their own payslip. PayHaq is the employee-side audit.
 
