@@ -56,6 +56,8 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 
 **Local eval protocol:** `mlx-community/Qwen3.5-4B-MLX-4bit` (4-bit) + the PEFT adapter, greedy decoding, `enable_thinking=False`, max 1100 tokens. The Adaption run trained on `togethercomputer/Qwen3.5-4B`; the public `Qwen/Qwen3.5-4B` is used because the Together repo is gated. We assume the two are the same released weights; this is an approximation, not a bit-identical reproduction.
 
+**Sample sizes:** the tuned in-generator and clean-control rows are stratified samples; the 30-row adversarial set is run in full. Baseline rows are full splits. Small samples mean the tuned numbers are a signal, not a precise estimate.
+
 ## 6. Limitations
 
 - Synthetic payslips may be cleaner than real PDFs.
