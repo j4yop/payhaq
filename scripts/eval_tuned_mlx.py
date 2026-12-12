@@ -32,7 +32,7 @@ from payhaq.eval.metrics import exact_total, field_f1, finding_f1, rupee_mae
 from payhaq.rules.audit import audit_payslip
 from payhaq.schema import Payslip
 
-ALL_FIELDS = ["uan", "bank_account_masked", "basic", "da", "gross", "net", "overtime_hours"]
+ALL_FIELDS = ["basic", "da", "gross", "net", "overtime_hours"]
 TARGET_SUFFIXES = [
     "mlp.down_proj",
     "mlp.gate_proj",

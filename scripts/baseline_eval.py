@@ -16,7 +16,7 @@ from payhaq.eval.metrics import exact_total, field_f1, finding_f1, rupee_mae
 from payhaq.rules.audit import audit_payslip
 
 FIELDS = ["basic", "da", "gross", "net", "overtime_hours"]
-ALL_FIELDS = ["uan", "bank_account_masked", "basic", "da", "gross", "net", "overtime_hours"]
+ALL_FIELDS = ["basic", "da", "gross", "net", "overtime_hours"]
 
 
 def field_accuracy(parsed, gold: dict) -> float:

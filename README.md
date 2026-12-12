@@ -90,7 +90,7 @@ The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): th
 
 ## Results so far
 
-| System | Split | Field F1 | Finding F1 | Rupee MAE | Clean FP |
+| System | Split | Numeric-field F1 | Finding F1 | Rupee MAE | Clean FP |
 |---|---|---:|---:|---:|---:|
 | Rule engine (structured input) | — | 1.00 | 1.00 | ₹0 | 0.00 |
 | Regex parser + rules | `test_in` | 1.00 | 1.00 | ₹0 | 0.00 |
@@ -99,7 +99,7 @@ The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): th
 | Qwen3-4B proxy | `test_out` (adversarial) | 0.919 | 0.00 | ₹696.37 | 1.00 |
 | Tuned Qwen3.5-4B + rules | `test_out` | pending | pending | pending | pending |
 
-The regex parser is perfect on its own template and fails on the adversarial layout. The 4B proxy extracts numbers but misses `pay_date`, so Form V flags clean payslips. That gap is the fine-tune’s job. The local MLX eval fills the last row; the platform’s `best_win_rate` is not used as evidence (see the model card).
+The regex parser is perfect on its own template and fails on the adversarial layout. The 4B proxy extracts numbers but misses `pay_date`, so Form V flags clean payslips. That gap is the fine-tune’s job. The local MLX eval fills the last row; the platform’s `best_win_rate` is not used as evidence (see the model card). UAN and bank account are redacted in the demo and are not part of the numeric-field score.
 
 ## The model vs the rules
 

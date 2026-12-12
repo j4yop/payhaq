@@ -29,7 +29,7 @@
 | **Exact total** | Share of payslips with the exact total | ≥ 0.60 |
 | **JSON validity** | Share of outputs that parse | ≥ 0.98 |
 | **Clean false-positive rate** | Findings per clean payslip | ≤ 0.20 |
-| **Field-extraction F1** | Micro-F1 over UAN, bank account, basic, DA, gross, net, overtime hours; numeric match allows ₹1 | ≥ 0.80 |
+| **Numeric-field F1** | Micro-F1 over basic, DA, gross, net, overtime hours; numeric match allows ₹1. UAN/bank are redacted and not scored. | ≥ 0.80 |
 | **Out-of-generator gap** | In-generator F1 − out-of-generator F1 | ≤ 0.20 |
 
 ---

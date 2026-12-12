@@ -58,7 +58,7 @@ The model extracts; a deterministic rule engine audits. That division keeps the 
 
 ## 6. Results so far
 
-| System | Finding F1 | Extraction F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
+| System | Finding F1 | Numeric-field F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
 |---|---:|---:|---:|---:|---:|---:|
 | Rule engine (structured) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
 | Base Qwen3-4B (clean) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |

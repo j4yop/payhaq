@@ -43,7 +43,7 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 
 ## 5. Evaluation
 
-| System | Finding F1 | Extraction F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
+| System | Finding F1 | Numeric-field F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
 |---|---:|---:|---:|---:|---:|---:|
 | Rule engine (structured) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
 | Qwen3-4B proxy (clean split) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |

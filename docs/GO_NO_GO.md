@@ -19,7 +19,7 @@ The local LLM is **Qwen2.5-0.5B via Ollama**, JSON mode, temperature 0, 5 rows p
 
 ## 2. Results
 
-| System | Split | JSON / parse | Field F1 | Finding F1 | Rupee MAE | Exact total | Clean FP |
+| System | Split | JSON / parse | Numeric-field F1 | Finding F1 | Rupee MAE | Exact total | Clean FP |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Rule engine on gold structured input | — | 1.00 | 1.00 | 1.00 | ₹0 | 1.00 | 0.00 |
 | Regex parser + rule engine | `test_in` | 1.00 | 1.00 | 1.00 | ₹0 | 1.00 | 0.00 |
