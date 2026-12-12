@@ -209,9 +209,19 @@ def main() -> None:
         button.click(run_ui, inputs=[sample, pasted, language], outputs=outputs)
         demo.load(run_ui, inputs=[sample, pasted, language], outputs=outputs)
 
+    host = (
+        os.environ.get("PAYHAQ_HOST")
+        or os.environ.get("GRADIO_SERVER_NAME")
+        or "127.0.0.1"
+    )
+    port = int(
+        os.environ.get("PAYHAQ_PORT")
+        or os.environ.get("GRADIO_SERVER_PORT")
+        or "7860"
+    )
     demo.launch(
-        server_name=os.environ.get("PAYHAQ_HOST", "127.0.0.1"),
-        server_port=int(os.environ.get("PAYHAQ_PORT", "7860")),
+        server_name=host,
+        server_port=port,
         share=os.environ.get("PAYHAQ_SHARE", "0") == "1",
     )
 
