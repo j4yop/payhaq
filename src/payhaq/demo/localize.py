@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from ..formatting import format_inr
 from ..schema import Audit, Payslip
+from .redact import redact_name
 
 
 def summary(audit: Audit, language: str = "English") -> str:
@@ -54,7 +55,7 @@ def build_letter(payslip: Payslip, audit: Audit, language: str = "English") -> s
             "नियम/धाराएँ अंग्रेज़ी में दी गई हैं।",
             "",
             "धन्यवाद,",
-            payslip.employee.name,
+            redact_name(payslip.employee.name),
         ]
         return "\n".join(lines)
 
@@ -78,6 +79,6 @@ def build_letter(payslip: Payslip, audit: Audit, language: str = "English") -> s
         "Please review and correct the payslip. I am happy to share the calculation.",
         "",
         "Regards,",
-        payslip.employee.name,
+        redact_name(payslip.employee.name),
     ]
     return "\n".join(lines)

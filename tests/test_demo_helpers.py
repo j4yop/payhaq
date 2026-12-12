@@ -48,6 +48,7 @@ def test_run_with_sample():
     assert total != "₹0.00"
     assert rows
     assert "Dear HR" in letter
+    assert "Ravi Kumar" not in letter
     assert evidence and Path(evidence).exists()
     assert "pf_wrong_base" in raw
     assert "Tax-break leads" in tax
