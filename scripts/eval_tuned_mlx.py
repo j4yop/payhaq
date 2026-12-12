@@ -136,6 +136,7 @@ def evaluate_rows(
     gold_rows: list[dict[str, Any]] = []
     valid = 0
     shape_ok = 0
+    pay_date_ok = 0
     clean_rows = 0
     clean_fp = 0
     started = time.time()
@@ -175,6 +176,8 @@ def evaluate_rows(
                     shape_ok += 1
                 extracted = Payslip.from_dict(data)
                 audit = audit_payslip(extracted)
+                if extracted.pay_date == str(gold_payslip.get("pay_date", "")):
+                    pay_date_ok += 1
                 pred_types.extend(f.error_type for f in audit.findings)
                 pred_totals.append(audit.total_underpayment)
                 if gold.get("clean") and not audit.clean:
@@ -211,6 +214,7 @@ def evaluate_rows(
         "rows": float(len(records)),
         "json_valid_rate": valid / len(records) if records else 0.0,
         "payslip_shape_rate": shape_ok / len(records) if records else 0.0,
+        "pay_date_accuracy": pay_date_ok / len(records) if records else 0.0,
         "field_f1": field_f1(parsed_rows, gold_rows, ALL_FIELDS),
         "finding_f1": finding_f1(pred_types, true_types),
         "rupee_mae": rupee_mae(pred_totals, true_totals),
