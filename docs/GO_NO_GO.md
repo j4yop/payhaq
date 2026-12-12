@@ -59,4 +59,4 @@ In any of those cases, **narrow to three error types** (PF, overtime, PT) and sh
 
 ## 5. Next step
 
-Run the 4B base + calculator smoke test on Adaption, then launch the first AutoScientist SFT run with the mixed training set.
+Run the 4B base + calculator smoke test on Adaption, then launch the first AutoScientist SFT run with the mixed training set. Full commands and decision gates: [`docs/ADAPTION-RUNBOOK.md`](ADAPTION-RUNBOOK.md).

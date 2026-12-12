@@ -74,7 +74,7 @@ The stage-wise plan is in [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The short vers
 | **6** | HF + Kaggle release, model card, repro | Links public and tested |
 | **7** | Idea description, video, submission | Submitted by 16 Dec |
 
-The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): the regex baseline is perfect on the clean template and fails on the unseen noisy layout, which is the model's real job.
+The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): the regex baseline is perfect on the clean template and fails on the adversarial layout, which is the model's real job. The exact Adaption upload/training/eval commands are in [`docs/ADAPTION-RUNBOOK.md`](docs/ADAPTION-RUNBOOK.md).
 
 ## The model vs the rules
 
