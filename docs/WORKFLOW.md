@@ -1,6 +1,6 @@
 # PayHaq — Stage-Wise Build Workflow
 
-> **Progress (13 Dec 2026):** Stages 0–3 complete. Stage 2: 2,000 mixed training rows, 250 dev, 250 in-generator test, 30 adversarial out-of-generator, 200 clean controls, 0 validation errors. Stage 3 gate: **GO**; the 4B proxy has real extraction gaps. Stage 4 SFT completed 3/3 iterations (eval loss `0.0134`, adapter downloaded); the local tuned eval is running. Stage 5 demo is live at https://d9691574f21b51a766.gradio.live. Stage 6 release is blocked on HF/Kaggle credentials. The original day-by-day plan below is kept as the build record; the current checklist is [`CHECKLIST.md`](CHECKLIST.md).
+> **Progress (13 Dec 2026):** Stages 0–3 complete. Stage 2: 2,000 mixed training rows, 250 dev, 250 in-generator test, 30 adversarial out-of-generator, 200 clean controls, 0 validation errors. Stage 3 gate: **GO**; the 4B proxy has real extraction gaps. Stage 4 SFT completed 3/3 iterations (eval loss `0.0134`, adapter downloaded); the local tuned eval is running. Stage 5 demo is live at https://509733d4ccafd2c5b9.gradio.live. Stage 6 release is blocked on HF/Kaggle credentials. The original day-by-day plan below is kept as the build record; the current checklist is [`CHECKLIST.md`](CHECKLIST.md).
 
 **Today:** 11 December 2026
 **Submission window:** 10–17 December 2026, 11:59 PM IST

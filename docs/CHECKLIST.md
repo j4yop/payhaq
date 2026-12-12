@@ -10,7 +10,7 @@
 | 3 — Gate | **Done — GO** | 4B proxy: field F1 1.00 clean / 0.919 adversarial; finding F1 0.286 / 0.0; clean FP 1.00. The fine-tune has a real job. `docs/GO_NO_GO.md`. |
 | 4 — SFT run | **Done** | Qwen3.5-4B, LoRA r32/α64, 4 epochs, 3/3 AutoScientist iterations, eval loss `0.0134`. Run `f21521c0-38b7-4ef2-bc94-e98b316726de`; dataset `148b5747-96cf-4fbc-9824-4b17c85080c9`; adapter downloaded (162 MB). |
 | 4 — Tuned eval | **In progress** | Local MLX 4-bit eval with a 1100-token cap on `test_in`, `test_out`, and `clean_control`. Report lands in `artifacts/tuned_eval.json`; numbers go into the model card and submission. |
-| 5 — Demo | **Done** | Live public demo: https://d9691574f21b51a766.gradio.live. Paste or sample, PII redaction, findings table, ask-HR letter, evidence pack, Hindi toggle. 3 samples. |
+| 5 — Demo | **Done** | Live public demo: https://509733d4ccafd2c5b9.gradio.live. Paste or sample, PII redaction, findings table, ask-HR letter, evidence pack, Hindi toggle. 3 samples. |
 | 6 — Release | **Blocked on credentials** | HF Space bundle builds and runs locally (`artifacts/space`). Upload needs `HF_TOKEN`. Kaggle release needs `KAGGLE_USERNAME` / `KAGGLE_KEY`. GitHub repo is private until submission. |
 | 7 — Submit | **Pending** | Idea description, 90-second video, final links, HackCulture form. |
 
