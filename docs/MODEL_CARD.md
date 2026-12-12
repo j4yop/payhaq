@@ -20,7 +20,7 @@
 | Adapter | 162 MB PEFT LoRA (`artifacts/best-checkpoint`) |
 | Platform win rate | `0.0` — likely an eval artifact: gold completions run up to 980 tokens, and the platform's serving cap is not exposed. Local eval uses 1100 tokens. |
 | Language | English training; Hindi UI localization only |
-| License | Code/adapter: MIT; base model license applies (check the base model card) |
+| License | Adapter: Apache-2.0 (inherits the base model); code: MIT |
 
 ## 2. Intended use
 
