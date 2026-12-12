@@ -246,7 +246,7 @@ def main() -> None:
     )
     parser.add_argument("--limit", type=int, default=0, help="Rows per split; 0 means all.")
     parser.add_argument("--stride", type=int, default=1, help="Take every Nth row first.")
-    parser.add_argument("--max-tokens", type=int, default=900)
+    parser.add_argument("--max-tokens", type=int, default=1100)
     parser.add_argument("--no-adapter", action="store_true", help="Evaluate the base model.")
     parser.add_argument("--out", type=Path, default=Path("artifacts/tuned_eval.json"))
     parser.add_argument(

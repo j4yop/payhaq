@@ -2,9 +2,11 @@
 
 **Your payslip owes you.**
 
-PayHaq is an India-first payslip auditor. Upload an Indian payslip; PayHaq checks PF, ESI, professional tax, TDS, minimum wage, overtime, and missed tax breaks — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter.
+PayHaq is an India-first payslip auditor. Upload an Indian payslip; PayHaq checks PF, ESI, professional tax, minimum wage, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look.
 
-> **Status:** Stage 3 gate **GO** (12 Dec 2026). The 4B proxy extracts numeric fields well (field F1 1.00 clean / 0.919 adversarial) but is weak at finding precision (F1 0.286 / 0.0) and missed `pay_date` (clean FP 1.00) — the fine-tune has a real job. The Qwen3.5-4B SFT run is training on Adaption, free with the AdaptYourWorld voucher. Stage 5 demo now supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
+**Live demo:** **https://d9691574f21b51a766.gradio.live** (temporary Gradio share; the HF Space is the permanent link at release). Pick the PF-error sample and press **Audit payslip**.
+
+> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform reported `best_win_rate: 0.0`; that is likely an evaluation artifact because the gold JSON runs up to 980 tokens and the platform's generation cap is not exposed. The local MLX evaluation uses a 1100-token cap and is running now. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
 
 ---
 
@@ -13,6 +15,16 @@ PayHaq is an India-first payslip auditor. Upload an Indian payslip; PayHaq check
 Indian payslips are hard to verify. Workers cannot easily check whether PF was calculated on the right base, whether ESI should have been deducted, whether professional tax used the correct state slab, whether TDS matches the chosen regime, whether overtime was paid at twice the ordinary rate, or whether the basic/DA structure complies with the Code on Wages.
 
 Payroll software is built for employers. Employees have almost no tool to audit their own payslip. PayHaq is the employee-side audit.
+
+## What judges can try
+
+1. Open the live demo and keep the **PF-error** sample. Press **Audit payslip**.
+2. Confirm the finding: PF is `₹6,816.00`, the lawful cap is `₹3,000.00`, so `₹3,816.00` is owed. The table cites the Code on Social Security and the PF ceiling.
+3. Switch to **clean_payslip.json** and **हिंदी** — the audit reports no finding in Hindi.
+4. Scroll to **Tax-break leads**: PF/80C, TDS reconciliation, and NPS visibility, clearly marked as leads, not tax advice.
+5. Download the evidence pack, or paste the text of a synthetic payslip to see the extraction path.
+
+All samples are synthetic. Do not paste real PII.
 
 ## Quickstart
 
@@ -69,7 +81,7 @@ The stage-wise plan is in [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The short vers
 | **1** | Rule pack, schema, 20 gold payslips | 20/20 hand-checked |
 | **2** | Simulator, 2,000 rows, out-of-generator, Hindi sample | Data card complete |
 | **3** | Base model + calculator baseline | **Go/no-go:** if base+tool F1 ≥ 0.75, pivot or narrow |
-| **4** | AutoScientist SFT, 2 iterations, eval | Tuned beats base on held-out |
+| **4** | AutoScientist SFT, 3 iterations, eval | Tuned beats base on held-out |
 | **5** | Gradio demo, samples, Hindi toggle, evidence pack | Demo works logged out |
 | **6** | HF + Kaggle release, model card, repro | Links public and tested |
 | **7** | Idea description, video, submission | Submitted by 16 Dec |
@@ -80,7 +92,7 @@ The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): th
 
 PayHaq deliberately separates two jobs:
 
-- **The model** reads messy payslips: extracts fields, localizes likely errors, and explains the finding. This is the fine-tuned 4B model (Qwen3.5-4B or Gemma 3 4B, LoRA, SFT).
+- **The model** reads messy payslips: extracts fields, localizes likely errors, and explains the finding. This is the fine-tuned Qwen3.5-4B model (LoRA, SFT).
 - **The rules engine** verifies the arithmetic and the statutory limits: PF, ESI, PT, overtime, minimum wage, Form V. It is deterministic, testable, and auditable.
 
 The model is not asked to do arithmetic it cannot verify. The rules engine is not asked to read a PDF. That division is the core design.

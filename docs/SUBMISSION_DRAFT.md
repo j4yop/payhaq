@@ -6,7 +6,7 @@
 
 ## 1. One-liner
 
-**PayHaq — your payslip owes you.** Upload an Indian payslip; PayHaq audits PF, ESI, professional tax, TDS, overtime, and Form V, and returns the exact rupees owed with the rule citation and an “ask HR” letter.
+**PayHaq — your payslip owes you.** Upload an Indian payslip; PayHaq audits PF, ESI, professional tax, overtime, and Form V, and returns the exact rupees owed with the rule citation and an “ask HR” letter. TDS and tax-break items are surfaced as leads for a second look, not as automatic findings.
 
 ## 2. The problem
 
@@ -17,6 +17,7 @@ Indian payslips are hard to verify. Workers cannot easily check whether:
 - Professional tax matches the Karnataka slab.
 - Overtime was paid at twice the ordinary rate.
 - The wage slip contains the mandatory Form V fields.
+- The TDS shown on the payslip matches Form 26AS/AIS (a reconciliation lead, not an automatic finding).
 
 Payroll software is built for employers. Employees have almost no audit tool. Legal aid is manual and underfunded.
 
@@ -92,6 +93,7 @@ Features:
 - findings table + total + citations,
 - “ask HR” letter,
 - evidence-pack download,
+- tax-break leads (PF/80C, TDS reconciliation, NPS visibility),
 - PII redaction,
 - English/हिंदी summary toggle.
 
@@ -102,16 +104,22 @@ Features:
 - GitHub: https://github.com/j4yop/payhaq
 - 90-second video: `[VIDEO_LINK]`
 
-## 10. 90-second video script
+## 10. Demo video
+
+**Cut:** 31.5 seconds, 1280×800, voiceover (Tara, en-IN). The file is
+`artifacts/video/payhaq-demo.mp4`; upload it as a GitHub release asset or a
+public video link at submission.
 
 | Time | Shot | Voiceover |
 |---|---|---|
-| 0–8s | PayHaq logo + tagline | “Your payslip owes you. PayHaq finds what’s missing.” |
-| 8–20s | The problem | “PF on the wrong base. ESI above the ceiling. Overtime at 1×. Workers can’t check.” |
-| 20–40s | Paste/upload a payslip | “Paste a payslip. PayHaq extracts every line.” |
-| 40–60s | Findings table + total | “₹3,816 owed — PF, overtime, professional tax. Here’s the rule.” |
-| 60–75s | Letter + evidence pack | “Here’s the letter to HR. Here’s the evidence pack.” |
-| 75–90s | Release | “Open weights on Hugging Face and Kaggle. Karnataka-first. English and Hindi. PayHaq — every rupee, your right.” |
+| 0–3s | Title: **PayHaq — Your payslip owes you.** | — |
+| 3–10s | PF-error sample; total **₹3,816.00** | “Indian payslips are hard to verify. PF on the wrong base. ESI above the ceiling. Overtime at one times.” |
+| 10–16s | Findings table: expected ₹3,000, actual ₹6,816, rule citation | “PayHaq reads the payslip, extracts every line, and audits it against the Karnataka rule pack. Here, PF was charged on the wrong base.” |
+| 16–22s | Ask-HR letter + evidence pack | “Three thousand eight hundred sixteen rupees owed, with the exact rule. Download the evidence pack, and the ask-HR letter.” |
+| 22–28s | Clean sample + **हिंदी**; no findings | “Switch to Hindi, and a clean payslip reports no findings.” |
+| 28–31.5s | End card: **Every rupee, your right.** | “PayHaq. Every rupee, your right.” |
+
+The full script and the recording tool are in `scripts/record_demo.mjs`.
 
 ## 11. HackCulture fields
 
