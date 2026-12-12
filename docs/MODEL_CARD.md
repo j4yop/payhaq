@@ -1,6 +1,6 @@
 # Model Card — PayHaq Audit 4B (v0)
 
-> **Status:** training completed on 12 December 2026 (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 3/3 iterations, eval loss `0.0134`). The adapter downloaded cleanly. The platform's `best_win_rate` is `0.0`, which is not consistent with the loss curve and is treated as an evaluation artifact until the local MLX eval finishes. Tuned rows below are pending that run.
+> **Status:** training completed on 12 December 2026 (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 3/3 iterations, eval loss `0.0134`). The adapter downloaded cleanly. The platform's `best_win_rate` is `0.0`; the likely cause is an evaluation generation cap below the 980-token gold length, because the platform cap is not exposed. The local MLX eval uses a 1100-token cap. Tuned rows below are pending that run.
 
 ## 1. Model details
 
