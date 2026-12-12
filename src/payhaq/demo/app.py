@@ -7,6 +7,7 @@ engine, evidence pack, and UI stay the same.
 
 from __future__ import annotations
 
+import html
 import json
 import os
 from pathlib import Path
@@ -89,6 +90,45 @@ def run(sample_name: str | None, pasted_text: str, language: str):
     )
 
 
+def render_findings(rows: list[list[str]]) -> str:
+    """Render findings as a compact, wrapping HTML table for the demo."""
+
+    if not rows:
+        return "<p><em>No findings. This payslip matches the checks in the rule pack.</em></p>"
+    head = (
+        '<div style="overflow-x:auto">'
+        '<table style="width:100%;border-collapse:collapse;font-size:0.92rem">'
+        '<thead><tr style="text-align:left;border-bottom:2px solid #e5e7eb">'
+        '<th style="padding:8px 10px">Finding</th>'
+        '<th style="padding:8px 10px;white-space:nowrap">Expected</th>'
+        '<th style="padding:8px 10px;white-space:nowrap">Actual</th>'
+        '<th style="padding:8px 10px;white-space:nowrap">Owed</th>'
+        '<th style="padding:8px 10px;min-width:220px">Rule</th>'
+        '<th style="padding:8px 10px;min-width:260px">Evidence</th>'
+        "</tr></thead><tbody>"
+    )
+    body = "".join(
+        "<tr>"
+        f'<td style="padding:8px 10px;white-space:nowrap;font-family:monospace">{html.escape(row[0])}</td>'
+        f'<td style="padding:8px 10px;white-space:nowrap">{html.escape(row[1])}</td>'
+        f'<td style="padding:8px 10px;white-space:nowrap">{html.escape(row[2])}</td>'
+        f'<td style="padding:8px 10px;white-space:nowrap;font-weight:600">{html.escape(row[3])}</td>'
+        f'<td style="padding:8px 10px">{html.escape(row[4])}</td>'
+        f'<td style="padding:8px 10px">{html.escape(row[5])}</td>'
+        "</tr>"
+        for row in rows
+    )
+    return head + body + "</tbody></table></div>"
+
+
+def run_ui(sample_name: str | None, pasted_text: str, language: str):
+    """Run the audit and adapt the findings table for the Markdown component."""
+
+    result = list(run(sample_name, pasted_text, language))
+    result[2] = render_findings(result[2])
+    return tuple(result)
+
+
 def main() -> None:
     if gr is None:
         raise SystemExit(
@@ -124,18 +164,15 @@ def main() -> None:
         button = gr.Button("Audit payslip", variant="primary")
         summary = gr.Markdown()
         total = gr.Textbox(label="Total owed", interactive=False)
-        table = gr.Dataframe(
-            headers=["Finding", "Expected", "Actual", "Owed", "Rule", "Evidence"],
-            label="Findings",
-            wrap=True,
-        )
+        gr.Markdown("### Findings")
+        table = gr.HTML()
         letter = gr.Textbox(label="Ask-HR letter", lines=10)
         evidence = gr.File(label="Download evidence pack")
         raw = gr.Textbox(label="Audit JSON", lines=12)
 
         outputs = [summary, total, table, letter, evidence, raw]
-        button.click(run, inputs=[sample, pasted, language], outputs=outputs)
-        demo.load(run, inputs=[sample, pasted, language], outputs=outputs)
+        button.click(run_ui, inputs=[sample, pasted, language], outputs=outputs)
+        demo.load(run_ui, inputs=[sample, pasted, language], outputs=outputs)
 
     demo.launch(
         server_name=os.environ.get("PAYHAQ_HOST", "127.0.0.1"),

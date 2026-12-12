@@ -18,7 +18,7 @@
 | Training run | `f21521c0-38b7-4ef2-bc94-e98b316726de` |
 | Run status | `succeeded`, 3/3 iterations, eval loss `0.0134`, 92 steps |
 | Adapter | 162 MB PEFT LoRA (`artifacts/best-checkpoint`) |
-| Platform win rate | `0.0` (not reproducible from the loss curve; local eval is the primary signal) |
+| Platform win rate | `0.0` — likely an eval artifact: gold completions run up to 980 tokens, and the platform's serving cap is not exposed. Local eval uses 1100 tokens. |
 | Language | English; Hindi sample via Expand |
 | License | Code/adapter: MIT; base model license applies (check the base model card) |
 

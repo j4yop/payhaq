@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from payhaq.demo.app import run
+from payhaq.demo.app import render_findings, run
 from payhaq.demo.evidence import build_evidence_pack
 from payhaq.demo.localize import summary as localized_summary
 from payhaq.demo.redact import mask_value, redact_employee, redact_name
@@ -67,3 +67,16 @@ def test_run_with_garbage():
     assert "Could not read" in summary
     assert rows == []
     assert evidence is None
+
+
+def test_render_findings():
+    assert "No findings" in render_findings([])
+    table = render_findings(
+        [["pf_wrong_base", "₹3,000.00", "₹6,816.00", "₹3,816.00", "PF rule", "a | b"]]
+    )
+    assert "<table" in table
+    assert "pf_wrong_base" in table
+    assert "a | b" in table
+    assert "<script>" not in render_findings(
+        [["x", "1", "2", "3", "<script>alert(1)</script>", "safe"]]
+    )
