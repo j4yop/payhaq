@@ -10,6 +10,24 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 
+def _to_float(value: Any, default: float = 0.0) -> float:
+    try:
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return default
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _to_int(value: Any, default: int = 0) -> int:
+    try:
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return default
+        return int(float(value))
+    except (TypeError, ValueError):
+        return default
+
+
 @dataclass
 class Employee:
     name: str = "Ravi Kumar"
@@ -49,7 +67,11 @@ class Line:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Line:
-        return cls(**{k: v for k, v in data.items() if k in cls.__annotations__})
+        return cls(
+            label=str(data.get("label", "")),
+            amount=_to_float(data.get("amount")),
+            kind=str(data.get("kind", "earning")),
+        )
 
 
 @dataclass
@@ -88,26 +110,26 @@ class Payslip:
             employer=Employer.from_dict(data.get("employer", {})),
             pay_month=data.get("pay_month", "2026-11"),
             pay_date=data.get("pay_date", "2026-11-30"),
-            days_in_month=int(data.get("days_in_month", 30)),
-            paid_days=int(data.get("paid_days", 30)),
-            lop_days=int(data.get("lop_days", 0)),
+            days_in_month=_to_int(data.get("days_in_month"), 30),
+            paid_days=_to_int(data.get("paid_days"), 0),
+            lop_days=_to_int(data.get("lop_days"), 0),
             earnings=[Line.from_dict(x) for x in data.get("earnings", [])],
             deductions=[Line.from_dict(x) for x in data.get("deductions", [])],
             employer_contributions=[
                 Line.from_dict(x) for x in data.get("employer_contributions", [])
             ],
-            gross=float(data.get("gross", 0.0)),
-            net=float(data.get("net", 0.0)),
-            overtime_hours=float(data.get("overtime_hours", 0.0)),
-            overtime_rate=float(data.get("overtime_rate", 0.0)),
+            gross=_to_float(data.get("gross")),
+            net=_to_float(data.get("net")),
+            overtime_hours=_to_float(data.get("overtime_hours")),
+            overtime_rate=_to_float(data.get("overtime_rate")),
             state=data.get("state", "Karnataka"),
             zone=data.get("zone", "Zone 1"),
             scheduled_employment=data.get(
                 "scheduled_employment", "Shops and Commercial Establishments"
             ),
             skill_category=data.get("skill_category", "Skilled"),
-            basic=float(data.get("basic", 0.0)),
-            da=float(data.get("da", 0.0)),
+            basic=_to_float(data.get("basic")),
+            da=_to_float(data.get("da")),
             lwf_applicable=bool(data.get("lwf_applicable", True)),
             pf_consent_for_higher_wages=bool(
                 data.get("pf_consent_for_higher_wages", False)

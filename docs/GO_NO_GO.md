@@ -1,7 +1,7 @@
 # Stage 3 — Baseline & Go/No-Go
 
 **Date:** 12 December 2026
-**Decision:** **Conditional GO** — the dataset and harness are ready, but the **4B base + calculator** smoke test is still required before the paid training run.
+**Decision:** **GO** — the 4B proxy gate is measured: finding F1 is 0.286 clean / 0.0 adversarial, below the 0.50 threshold, so the fine-tune has a real job. The training run is already running (free with the voucher). The clean false-positive rate of 1.00 is a red flag; the tuned model must fix `pay_date`/Form V extraction, or the demo needs a deterministic fallback.
 
 ---
 
@@ -27,7 +27,9 @@ The local LLM is **Qwen2.5-0.5B via Ollama**, JSON mode, temperature 0, 5 rows p
 | Regex parser + rule engine | `test_out` adversarial | **0.00** | **0.00** | **0.00** | **₹631.70** | 0.333 | 0.00 |
 | Local Qwen2.5-0.5B | `test_in` | **0.00** | **0.00** | **0.00** | ₹1,158.82 | 0.80 | 0.00 |
 | Local Qwen2.5-0.5B | `test_out` adversarial | **0.20** | **0.25** | **0.00** | ₹696.37 | 0.40 | 0.00 |
-| 4B base + Python calculator | both | **pending** | pending | pending | pending | pending | pending |
+| **Local Qwen3-4B proxy** | `test_in` | **1.00** | **1.00** | **0.286** | ₹0 | 1.00 | **1.00** |
+| **Local Qwen3-4B proxy** | `test_out` adversarial | **0.80** | **0.919** | **0.00** | ₹696.37 | 0.40 | **1.00** |
+| Exact Qwen3.5-4B | Adaption SFT | platform `best_win_rate` | — | — | — | — | — |
 
 **Reading the table:**
 
@@ -35,7 +37,7 @@ The local LLM is **Qwen2.5-0.5B via Ollama**, JSON mode, temperature 0, 5 rows p
 - The **adversarial layout breaks the parser completely** (0% parse, 0% F1, MAE ₹631.70). That is the real extraction task.
 - The **local 0.5B is too weak to be the base model**: 0/5 valid JSON on the clean split, 1/5 on the adversarial split, field F1 0.25, finding F1 0. It cannot justify a go decision.
 - The **clean control** is 200 clean payslips; the regex parser returns zero findings and zero false positives. The clean path is solid.
-- The **4B base + calculator** row is the missing evidence. It must be run on 5 rows of each split before launching AutoScientist.
+- The **local Qwen3-4B proxy** extracts the numeric fields very well (field F1 1.00 clean / 0.919 adversarial) but is weak at finding precision (finding F1 0.286 / 0.0) and at the admin fields: it missed `pay_date`, so Form V flags every clean payslip (clean FP 1.00). That is a real extraction gap the fine-tune must close. The exact Qwen3.5-4B is training on Adaption; its `best_win_rate` is the official base-vs-adapted signal.
 
 ## 3. Decision
 
@@ -43,8 +45,8 @@ The local LLM is **Qwen2.5-0.5B via Ollama**, JSON mode, temperature 0, 5 rows p
 
 **Conditions:**
 
-1. Run the 4B base model on **5 rows** of `test_in` and **5 rows** of `test_out`, with the Python calculator, and record JSON validity, field F1, finding F1, and rupee MAE.
-2. If the 4B base + calculator already reaches **finding F1 ≥ 0.75 on the adversarial split**, the fine-tune may be decorative. In that case, narrow the claim to **field extraction on unseen layouts** and evaluate extraction separately, or reduce to three error types.
+1. The 4B proxy gate is measured: field F1 1.00/0.919, finding F1 0.286/0.0, clean FP 1.00. Proceed with the SFT run.
+2. If the tuned model does not beat the base on finding F1 and does not reduce the clean FP, narrow the claim to **field extraction on unseen layouts** and add a deterministic `pay_date`/Form V fallback.
 3. Train on the **mixed set**: 1,400 standard + 300 independent + 300 noisy `train` variant. Do **not** train on the adversarial renderer.
 4. Report **in-generator**, **adversarial out-of-generator**, **clean control**, and **Hindi** numbers. A model that only wins on the standard template does not count.
 5. If the tuned model cannot beat the regex parser on the adversarial parse/F1, narrow the claim and keep the rule engine as the reliable product path.
