@@ -41,7 +41,7 @@ def test_evidence_pack():
 
 
 def test_run_with_sample():
-    summary, total, rows, letter, evidence, raw = run(
+    summary, total, rows, letter, evidence, raw, tax = run(
         "pf_error_payslip.json", "", "English"
     )
     assert "finding" in summary.lower()
@@ -50,23 +50,28 @@ def test_run_with_sample():
     assert "Dear HR" in letter
     assert evidence and Path(evidence).exists()
     assert "pf_wrong_base" in raw
+    assert "Tax-break leads" in tax
+    assert "80C" in tax
+    assert "₹3,000.00" in tax
 
 
 def test_run_with_pasted_text():
     payslip = sample("pf_error_payslip.json")
-    _summary, total, rows, _letter, evidence, _raw = run(
+    _summary, total, rows, _letter, evidence, _raw, tax = run(
         None, render_text(payslip), "English"
     )
     assert rows
     assert total != "₹0.00"
     assert evidence and Path(evidence).exists()
+    assert "Tax-break leads" in tax
 
 
 def test_run_with_garbage():
-    summary, _total, rows, _letter, evidence, _raw = run(None, "not a payslip", "English")
+    summary, _total, rows, _letter, evidence, _raw, tax = run(None, "not a payslip", "English")
     assert "Could not read" in summary
     assert rows == []
     assert evidence is None
+    assert tax == ""
 
 
 def test_render_findings():

@@ -6,7 +6,7 @@
 
 ## 1. One-liner
 
-**PayHaq — your payslip owes you.** Upload an Indian payslip; PayHaq audits PF, ESI, professional tax, TDS, overtime, and Form V, and returns the exact rupees owed with the rule citation and an “ask HR” letter.
+**PayHaq — your payslip owes you.** Upload an Indian payslip; PayHaq audits PF, ESI, professional tax, overtime, and Form V, and returns the exact rupees owed with the rule citation and an “ask HR” letter. TDS and tax-break items are surfaced as leads for a second look, not as automatic findings.
 
 ## 2. The problem
 
@@ -17,6 +17,7 @@ Indian payslips are hard to verify. Workers cannot easily check whether:
 - Professional tax matches the Karnataka slab.
 - Overtime was paid at twice the ordinary rate.
 - The wage slip contains the mandatory Form V fields.
+- The TDS shown on the payslip matches Form 26AS/AIS (a reconciliation lead, not an automatic finding).
 
 Payroll software is built for employers. Employees have almost no audit tool. Legal aid is manual and underfunded.
 
@@ -92,6 +93,7 @@ Features:
 - findings table + total + citations,
 - “ask HR” letter,
 - evidence-pack download,
+- tax-break leads (PF/80C, TDS reconciliation, NPS visibility),
 - PII redaction,
 - English/हिंदी summary toggle.
 

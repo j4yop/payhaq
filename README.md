@@ -2,7 +2,7 @@
 
 **Your payslip owes you.**
 
-PayHaq is an India-first payslip auditor. Upload an Indian payslip; PayHaq checks PF, ESI, professional tax, TDS, minimum wage, overtime, and missed tax breaks — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter.
+PayHaq is an India-first payslip auditor. Upload an Indian payslip; PayHaq checks PF, ESI, professional tax, minimum wage, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look.
 
 **Live demo:** **https://d9691574f21b51a766.gradio.live** (temporary Gradio share; the HF Space is the permanent link at release). Pick the PF-error sample and press **Audit payslip**.
 
@@ -21,7 +21,8 @@ Payroll software is built for employers. Employees have almost no tool to audit 
 1. Open the live demo and keep the **PF-error** sample. Press **Audit payslip**.
 2. Confirm the finding: PF is `₹6,816.00`, the lawful cap is `₹3,000.00`, so `₹3,816.00` is owed. The table cites the Code on Social Security and the PF ceiling.
 3. Switch to **clean_payslip.json** and **हिंदी** — the audit reports no finding in Hindi.
-4. Download the evidence pack, or paste the text of a synthetic payslip to see the extraction path.
+4. Scroll to **Tax-break leads**: PF/80C, TDS reconciliation, and NPS visibility, clearly marked as leads, not tax advice.
+5. Download the evidence pack, or paste the text of a synthetic payslip to see the extraction path.
 
 All samples are synthetic. Do not paste real PII.
 
