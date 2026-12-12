@@ -258,6 +258,9 @@ def main() -> None:
 
     print(f"loading {args.model} ...", flush=True)
     model, tokenizer = load(str(args.model))
+    # The top-level config eos is 248046; the chat turn ends with <|im_end|>
+    # (248044). Stop on both so the model does not ramble past the JSON.
+    tokenizer.eos_token_ids = set(tokenizer.eos_token_ids) | {248044}
     if not args.no_adapter:
         count = attach_adapter(model, args.adapter)
         print(f"attached {count} LoRA tensors from {args.adapter}", flush=True)
