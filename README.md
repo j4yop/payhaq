@@ -4,7 +4,9 @@
 
 PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks PF, ESI, professional tax, minimum wage, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look.
 
-**Live demo:** **https://d9691574f21b51a766.gradio.live** (temporary Gradio share; the HF Space is the permanent link at release). Pick the PF-error sample and press **Audit payslip**.
+**Live demo:** **https://509733d4ccafd2c5b9.gradio.live** (temporary Gradio share; the HF Space is the permanent link at release). Pick the PF-error sample and press **Audit payslip**.
+
+![PayHaq demo — the PF-error sample reports ₹3,816 owed](docs/demo.png)
 
 > **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform reported `best_win_rate: 0.0`; that is likely an evaluation artifact because the gold JSON runs up to 980 tokens and the platform's generation cap is not exposed. The local MLX evaluation uses a 1100-token cap and is running now. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
 
