@@ -94,3 +94,38 @@ Add 100–300 rows for the top two weak buckets; do not add random rows.
 - Clean false-positive rate ≤ 0.20.
 - JSON validity ≥ 0.98.
 - The eval table is in the model card and the idea description.
+
+---
+
+## 8. Local tuned-adapter eval (MLX)
+
+The trained adapter is a PEFT LoRA checkpoint on Qwen3.5-4B. The local eval
+loads the 4-bit MLX base, attaches the adapter as MLX LoRA, generates one JSON
+object per row, and runs the same deterministic audit as the product.
+
+```bash
+source .venv/bin/activate
+pip install "mlx-lm>=0.32"
+
+# Start with the out-of-generator split; it is the honest one.
+python scripts/eval_tuned_mlx.py \
+  --data data/test_out.jsonl \
+  --max-tokens 1100 \
+  --out artifacts/tuned_eval_out.json
+
+# Then the in-generator and clean controls.
+python scripts/eval_tuned_mlx.py \
+  --data data/test_in.jsonl data/clean_control.jsonl \
+  --limit 80 \
+  --max-tokens 1100 \
+  --out artifacts/tuned_eval_in_clean.json
+```
+
+**Why 1100 tokens:** gold completions run to 980 tokens. A lower cap truncates
+the JSON and makes every row invalid, which is the most likely explanation for
+the platform's `best_win_rate=0.0`. The platform serving cap is not exposed.
+
+**Protocol:** greedy decoding (`temp=0`), `enable_thinking=False`, no system
+message, one user message containing the original prompt. The adapter was
+trained on `togethercomputer/Qwen3.5-4B`; the public `Qwen/Qwen3.5-4B` MLX
+build is the closest ungated base. Report this as an approximation.
