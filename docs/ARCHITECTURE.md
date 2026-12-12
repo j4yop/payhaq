@@ -5,7 +5,7 @@
 ```text
 ┌─────────────────┐     ┌──────────────────┐     ┌──────────────────┐
 │ Payslip PDF/IMG │────▶│ Extractor        │────▶│ Payslip schema   │
-│ or pasted text  │     │ (fine-tuned 4B)  │     │ (validated JSON) │
+│ or pasted text  │     │ (4B or regex)    │     │ (validated JSON) │
 └─────────────────┘     └──────────────────┘     └────────┬─────────┘
                                                           │
                                                           ▼
@@ -30,7 +30,7 @@
 | Schema | `src/payhaq/schema.py` | The contract: `Payslip`, `Line`, `Finding`, `Audit` |
 | Rule pack | `src/payhaq/rules/` | PF, ESI, PT, overtime, minimum wage, Form V, audit |
 | Simulator | `src/payhaq/simulator/` | Profiles, payroll calculator, error injector, renderer |
-| Eval | `src/payhaq/eval/` | F1, field F1, MAE, exact total, JSON validity, clean FP |
+| Eval | `src/payhaq/eval/` | F1, numeric-field F1, MAE, exact total, JSON validity, clean FP |
 | Baseline | `src/payhaq/baseline/` | Regex parser + local Ollama smoke harness for Stage 3 |
 | Demo | `src/payhaq/demo/` | Gradio UI, samples, letter |
 | Scripts | `scripts/` | Dataset, samples, AutoScientist, HF publishing |
@@ -51,24 +51,24 @@
 
 This split is deliberate. The model is not asked to do arithmetic it cannot verify; the engine is not asked to read a PDF. The evaluation measures both separately:
 
-- **field-extraction F1** — the model's job,
+- **numeric-field F1** — the model's extraction job,
 - **finding F1** — the joint system's job.
 
 ## 4. Data flow
 
 1. **Synthetic generation:** profiles → compliant payslip → error injection → rendered text + gold audit.
 2. **Adaption:** `prompt` = system prompt + payslip text; `completion` = gold audit JSON.
-3. **Training:** Qwen3.5-4B / Gemma 3 4B, LoRA, SFT, 2 iterations.
+3. **Training:** Qwen3.5-4B, LoRA, SFT, 3 iterations.
 4. **Inference:** model outputs JSON; the rule engine recomputes and reconciles.
-5. **Demo:** sample or upload → extracted fields → findings → total → letter.
+5. **Demo:** sample or pasted text → extracted fields → findings → total → letter.
 6. **Release:** LoRA on HF, dataset/model on Kaggle, GitHub source, model card.
 
 ## 5. Deployment
 
-- **Demo:** Gradio on Hugging Face Spaces (free).
-- **Model:** LoRA adapter on HF; inference with PEFT + transformers.
+- **Demo:** Gradio on Hugging Face Spaces (free). The CPU demo uses the deterministic regex extractor; the 4B adapter is released for GPU/inference use.
+- **Model:** LoRA adapter on HF; inference with PEFT + MLX/transformers.
 - **Fallback:** the rule-engine baseline runs without a model, so the demo never dies.
-- **Privacy:** redact PAN, UAN, bank account, address before display; do not store uploads; use synthetic samples in the public demo.
+- **Privacy:** redact the employee name, UAN, and bank account before display; PAN/address are not displayed; do not store uploads; use synthetic samples in the public demo.
 
 ## 6. Failure modes
 
@@ -78,7 +78,7 @@ This split is deliberate. The model is not asked to do arithmetic it cannot veri
 | Model returns invalid JSON | JSON parser | Repair prompt / rule engine |
 | Model misses a finding | Eval F1 | Rule engine catches arithmetic errors |
 | Out-of-generator gap > 0.20 | Eval table | Report honestly; narrow the claim |
-| Credits run out | Balance check | 4B, 2 iterations, no DPO |
+| Credits run out | Balance check | 4B, fewer iterations, no DPO |
 
 ## 7. Security and privacy
 

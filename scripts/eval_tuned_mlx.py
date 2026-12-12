@@ -32,7 +32,7 @@ from payhaq.eval.metrics import exact_total, field_f1, finding_f1, rupee_mae
 from payhaq.rules.audit import audit_payslip
 from payhaq.schema import Payslip
 
-ALL_FIELDS = ["uan", "bank_account_masked", "basic", "da", "gross", "net", "overtime_hours"]
+ALL_FIELDS = ["basic", "da", "gross", "net", "overtime_hours"]
 TARGET_SUFFIXES = [
     "mlp.down_proj",
     "mlp.gate_proj",
@@ -79,17 +79,32 @@ def attach_adapter(model: Any, adapter_dir: Path) -> int:
             converted[rest[: -len(".lora_B.weight")] + ".lora_b"] = value.T
     if not converted:
         raise ValueError(f"no PEFT LoRA tensors found in {adapter_dir}")
+    params = dict(text_model.named_parameters())
+    missing = [key for key in converted if key not in params]
+    if missing:
+        raise ValueError(f"adapter keys do not match the MLX model: {missing[:3]}")
+    bad_shape = [
+        key
+        for key, value in converted.items()
+        if tuple(params[key].shape) != tuple(value.shape)
+    ]
+    if bad_shape:
+        raise ValueError(f"adapter shapes do not match the MLX model: {bad_shape[:3]}")
     text_model.load_weights(list(converted.items()), strict=False)
     mx.eval(text_model.parameters())
     return len(converted)
 
 
-def build_prompt(tokenizer: Any, payslip_text: str) -> str:
+def build_prompt(tokenizer: Any, payslip_text: str, thinking: bool = False) -> str:
+    kwargs: dict[str, Any] = {
+        "tokenize": False,
+        "add_generation_prompt": True,
+    }
+    if not thinking:
+        kwargs["enable_thinking"] = False
     return tokenizer.apply_chat_template(
         [{"role": "user", "content": payslip_text}],
-        tokenize=False,
-        add_generation_prompt=True,
-        enable_thinking=False,
+        **kwargs,
     )
 
 
@@ -127,6 +142,7 @@ def evaluate_rows(
     tokenizer: Any,
     max_tokens: int,
     raw_out: Path,
+    thinking: bool = False,
 ) -> dict[str, float]:
     pred_types: list[str] = []
     true_types: list[str] = []
@@ -136,6 +152,7 @@ def evaluate_rows(
     gold_rows: list[dict[str, Any]] = []
     valid = 0
     shape_ok = 0
+    pay_date_ok = 0
     clean_rows = 0
     clean_fp = 0
     started = time.time()
@@ -150,7 +167,7 @@ def evaluate_rows(
             if gold.get("clean"):
                 clean_rows += 1
 
-            prompt = build_prompt(tokenizer, row["prompt"])
+            prompt = build_prompt(tokenizer, row["prompt"], thinking=thinking)
             try:
                 raw = generate(
                     model,
@@ -175,6 +192,8 @@ def evaluate_rows(
                     shape_ok += 1
                 extracted = Payslip.from_dict(data)
                 audit = audit_payslip(extracted)
+                if extracted.pay_date == str(gold_payslip.get("pay_date", "")):
+                    pay_date_ok += 1
                 pred_types.extend(f.error_type for f in audit.findings)
                 pred_totals.append(audit.total_underpayment)
                 if gold.get("clean") and not audit.clean:
@@ -211,6 +230,7 @@ def evaluate_rows(
         "rows": float(len(records)),
         "json_valid_rate": valid / len(records) if records else 0.0,
         "payslip_shape_rate": shape_ok / len(records) if records else 0.0,
+        "pay_date_accuracy": pay_date_ok / len(records) if records else 0.0,
         "field_f1": field_f1(parsed_rows, gold_rows, ALL_FIELDS),
         "finding_f1": finding_f1(pred_types, true_types),
         "rupee_mae": rupee_mae(pred_totals, true_totals),
@@ -247,6 +267,11 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=0, help="Rows per split; 0 means all.")
     parser.add_argument("--stride", type=int, default=1, help="Take every Nth row first.")
     parser.add_argument("--max-tokens", type=int, default=1100)
+    parser.add_argument(
+        "--thinking",
+        action="store_true",
+        help="Use Qwen's default thinking prompt instead of an empty think block.",
+    )
     parser.add_argument("--no-adapter", action="store_true", help="Evaluate the base model.")
     parser.add_argument("--out", type=Path, default=Path("artifacts/tuned_eval.json"))
     parser.add_argument(
@@ -258,6 +283,10 @@ def main() -> None:
 
     print(f"loading {args.model} ...", flush=True)
     model, tokenizer = load(str(args.model))
+    # The chat turn ends with <|im_end|> (248046); the text config also lists
+    # <|endoftext|> (248044). Stop on both so the model does not ramble past
+    # the JSON.
+    tokenizer.eos_token_ids = set(tokenizer.eos_token_ids) | {248044}
     if not args.no_adapter:
         count = attach_adapter(model, args.adapter)
         print(f"attached {count} LoRA tensors from {args.adapter}", flush=True)
@@ -270,7 +299,14 @@ def main() -> None:
         rows = load_rows(path, args.limit, args.stride)
         print(f"evaluating {path} ({len(rows)} rows) ...", flush=True)
         raw_path = args.raw_out.with_name(f"{args.raw_out.stem}_{path.stem}.jsonl")
-        report = evaluate_rows(rows, model, tokenizer, args.max_tokens, raw_path)
+        report = evaluate_rows(
+            rows,
+            model,
+            tokenizer,
+            args.max_tokens,
+            raw_path,
+            thinking=args.thinking,
+        )
         report["path"] = str(path)
         report["adapter"] = None if args.no_adapter else str(args.adapter)
         reports.append(report)

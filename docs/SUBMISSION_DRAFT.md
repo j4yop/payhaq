@@ -6,7 +6,7 @@
 
 ## 1. One-liner
 
-**PayHaq — your payslip owes you.** Upload an Indian payslip; PayHaq audits PF, ESI, professional tax, overtime, and Form V, and returns the exact rupees owed with the rule citation and an “ask HR” letter. TDS and tax-break items are surfaced as leads for a second look, not as automatic findings.
+**PayHaq — your payslip owes you.** Paste an Indian payslip; PayHaq audits PF, ESI, professional tax, overtime, and Form V, and returns the exact rupees owed with the rule citation and an “ask HR” letter. TDS and tax-break items are surfaced as leads for a second look, not as automatic findings.
 
 ## 2. The problem
 
@@ -58,7 +58,7 @@ The model extracts; a deterministic rule engine audits. That division keeps the 
 
 ## 6. Results so far
 
-| System | Finding F1 | Extraction F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
+| System | Finding F1 | Numeric-field F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
 |---|---:|---:|---:|---:|---:|---:|
 | Rule engine (structured) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
 | Base Qwen3-4B (clean) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
@@ -85,7 +85,7 @@ source .venv/bin/activate
 make demo
 ```
 
-Public demo: **https://d9691574f21b51a766.gradio.live** (temporary Gradio share, up to one week; the HF Space is the permanent link).
+Public demo: **https://509733d4ccafd2c5b9.gradio.live** (temporary Gradio share, up to one week; the HF Space is the permanent link).
 
 Features:
 
@@ -106,7 +106,7 @@ Features:
 
 ## 10. Demo video
 
-**Cut:** 31.5 seconds, 1280×800, voiceover (Tara, en-IN). The file is
+**Cut:** 31.8 seconds, 1280×800, voiceover (Tara, en-IN). The file is
 `artifacts/video/payhaq-demo.mp4`; upload it as a GitHub release asset or a
 public video link at submission.
 
@@ -117,7 +117,7 @@ public video link at submission.
 | 10–16s | Findings table: expected ₹3,000, actual ₹6,816, rule citation | “PayHaq reads the payslip, extracts every line, and audits it against the Karnataka rule pack. Here, PF was charged on the wrong base.” |
 | 16–22s | Ask-HR letter + evidence pack | “Three thousand eight hundred sixteen rupees owed, with the exact rule. Download the evidence pack, and the ask-HR letter.” |
 | 22–28s | Clean sample + **हिंदी**; no findings | “Switch to Hindi, and a clean payslip reports no findings.” |
-| 28–31.5s | End card: **Every rupee, your right.** | “PayHaq. Every rupee, your right.” |
+| 28–31.8s | End card: **Every rupee, your right.** | “PayHaq. Every rupee, your right.” |
 
 The full script and the recording tool are in `scripts/record_demo.mjs`.
 
@@ -130,7 +130,7 @@ The full script and the recording tool are in `scripts/record_demo.mjs`.
 | Hugging Face link | `[HF_LINK]` |
 | GitHub | https://github.com/j4yop/payhaq |
 | Social links | `[LINKEDIN_POST]`, `[X_POST]` |
-| Additional URL | https://d9691574f21b51a766.gradio.live |
+| Additional URL | https://509733d4ccafd2c5b9.gradio.live |
 
 ## 12. Pre-submit checklist
 

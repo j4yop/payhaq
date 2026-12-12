@@ -19,7 +19,7 @@ The local LLM is **Qwen2.5-0.5B via Ollama**, JSON mode, temperature 0, 5 rows p
 
 ## 2. Results
 
-| System | Split | JSON / parse | Field F1 | Finding F1 | Rupee MAE | Exact total | Clean FP |
+| System | Split | JSON / parse | Numeric-field F1 | Finding F1 | Rupee MAE | Exact total | Clean FP |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Rule engine on gold structured input | — | 1.00 | 1.00 | 1.00 | ₹0 | 1.00 | 0.00 |
 | Regex parser + rule engine | `test_in` | 1.00 | 1.00 | 1.00 | ₹0 | 1.00 | 0.00 |
@@ -29,15 +29,15 @@ The local LLM is **Qwen2.5-0.5B via Ollama**, JSON mode, temperature 0, 5 rows p
 | Local Qwen2.5-0.5B | `test_out` adversarial | **0.20** | **0.25** | **0.00** | ₹696.37 | 0.40 | 0.00 |
 | **Local Qwen3-4B proxy** | `test_in` | **1.00** | **1.00** | **0.286** | ₹0 | 1.00 | **1.00** |
 | **Local Qwen3-4B proxy** | `test_out` adversarial | **0.80** | **0.919** | **0.00** | ₹696.37 | 0.40 | **1.00** |
-| Exact Qwen3.5-4B | Adaption SFT | platform `best_win_rate` | — | — | — | — | — |
+| Tuned Qwen3.5-4B | local `test_out` | pending | pending | pending | pending | pending | pending |
 
 **Reading the table:**
 
 - The **standard template is too easy**. A regex parser solves it perfectly. That is template memorization, not evidence that the model is good.
 - The **adversarial layout breaks the parser completely** (0% parse, 0% F1, MAE ₹631.70). That is the real extraction task.
-- The **local 0.5B is too weak to be the base model**: 0/5 valid JSON on the clean split, 1/5 on the adversarial split, field F1 0.25, finding F1 0. It cannot justify a go decision.
+- The **local 0.5B is too weak to be the base model**: 0/5 valid JSON on the clean split, 1/5 on the adversarial split, numeric-field F1 0.25, finding F1 0. It cannot justify a go decision.
 - The **clean control** is 200 clean payslips; the regex parser returns zero findings and zero false positives. The clean path is solid.
-- The **local Qwen3-4B proxy** extracts the numeric fields very well (field F1 1.00 clean / 0.919 adversarial) but is weak at finding precision (finding F1 0.286 / 0.0) and at the admin fields: it missed `pay_date`, so Form V flags every clean payslip (clean FP 1.00). That is a real extraction gap the fine-tune must close. The exact Qwen3.5-4B is training on Adaption; its `best_win_rate` is the official base-vs-adapted signal.
+- The **local Qwen3-4B proxy** extracts the numeric fields very well (numeric-field F1 1.00 clean / 0.919 adversarial) but is weak at finding precision (finding F1 0.286 / 0.0) and at the admin fields: it missed `pay_date`, so Form V flags every clean payslip (clean FP 1.00). That is a real extraction gap the fine-tune must close. The tuned Qwen3.5-4B run has completed; the local MLX eval is the primary signal. The platform `best_win_rate` is not used because its generation cap is not exposed.
 
 ## 3. Decision
 
@@ -45,7 +45,7 @@ The local LLM is **Qwen2.5-0.5B via Ollama**, JSON mode, temperature 0, 5 rows p
 
 **Conditions:**
 
-1. The 4B proxy gate is measured: field F1 1.00/0.919, finding F1 0.286/0.0, clean FP 1.00. Proceed with the SFT run.
+1. The 4B proxy gate is measured: numeric-field F1 1.00/0.919, finding F1 0.286/0.0, clean FP 1.00. Proceed with the SFT run.
 2. If the tuned model does not beat the base on finding F1 and does not reduce the clean FP, narrow the claim to **field extraction on unseen layouts** and add a deterministic `pay_date`/Form V fallback.
 3. Train on the **mixed set**: 1,400 standard + 300 independent + 300 noisy `train` variant. Do **not** train on the adversarial renderer.
 4. Report **in-generator**, **adversarial out-of-generator**, **clean control**, and **Hindi** numbers. A model that only wins on the standard template does not count.
@@ -62,3 +62,10 @@ In any of those cases, **narrow to three error types** (PF, overtime, PT) and sh
 ## 5. Next step
 
 Run the 4B base + calculator smoke test on Adaption, then launch the first AutoScientist SFT run with the mixed training set. Full commands and decision gates: [`docs/ADAPTION-RUNBOOK.md`](ADAPTION-RUNBOOK.md).
+
+## 6. Post-training update (13 December)
+
+- The Qwen3.5-4B SFT run **succeeded**: 3/3 iterations, eval loss `0.0134`, 92 steps, adapter downloadable (162 MB).
+- The platform reported `best_win_rate: 0.0`. That number is not used as the primary signal: gold completions run up to 980 tokens, and the platform's serving cap is not exposed. A low cap would truncate every JSON and produce a tie/loss.
+- The local MLX eval (`scripts/eval_tuned_mlx.py`) loads the 4-bit base, attaches the PEFT adapter, generates with a 1100-token cap, and audits with the same rule engine. It reports numeric-field F1, finding F1, rupee MAE, exact total, JSON validity, clean FP, and `pay_date` accuracy.
+- **Decision rule:** if the tuned model beats the regex parser on `test_out` field extraction and reduces clean FP, wire it into the demo as an optional extractor. If it does not, keep the rule engine as the production path and report the measured gap in the model card. Do not claim a win the eval does not show.

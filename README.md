@@ -2,17 +2,19 @@
 
 **Your payslip owes you.**
 
-PayHaq is an India-first payslip auditor. Upload an Indian payslip; PayHaq checks PF, ESI, professional tax, minimum wage, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look.
+PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks PF, ESI, professional tax, minimum wage, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look.
 
-**Live demo:** **https://d9691574f21b51a766.gradio.live** (temporary Gradio share; the HF Space is the permanent link at release). Pick the PF-error sample and press **Audit payslip**.
+**Live demo:** **https://509733d4ccafd2c5b9.gradio.live** (temporary Gradio share; the HF Space is the permanent link at release). Pick the PF-error sample and press **Audit payslip**.
 
-> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform reported `best_win_rate: 0.0`; that is likely an evaluation artifact because the gold JSON runs up to 980 tokens and the platform's generation cap is not exposed. The local MLX evaluation uses a 1100-token cap and is running now. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
+![PayHaq demo — the PF-error sample reports ₹3,816 owed](docs/demo.png)
+
+> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform reported `best_win_rate: 0.0`; that is likely an evaluation artifact because the gold JSON runs up to 980 tokens and the platform's generation cap is not exposed. The local MLX evaluation uses a 1100-token cap and is running now. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (numeric-field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
 
 ---
 
 ## Why
 
-Indian payslips are hard to verify. Workers cannot easily check whether PF was calculated on the right base, whether ESI should have been deducted, whether professional tax used the correct state slab, whether TDS matches the chosen regime, whether overtime was paid at twice the ordinary rate, or whether the basic/DA structure complies with the Code on Wages.
+Indian payslips are hard to verify. Workers cannot easily check whether PF was calculated on the right base, whether ESI should have been deducted, whether professional tax used the correct state slab, whether the TDS needs reconciliation with Form 26AS/AIS, whether overtime was paid at twice the ordinary rate, or whether the basic/DA structure complies with the Code on Wages.
 
 Payroll software is built for employers. Employees have almost no tool to audit their own payslip. PayHaq is the employee-side audit.
 
@@ -79,7 +81,7 @@ The stage-wise plan is in [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The short vers
 |---|---|---|
 | **0** | Repo, accounts, credits, local env | `pytest` green |
 | **1** | Rule pack, schema, 20 gold payslips | 20/20 hand-checked |
-| **2** | Simulator, 2,000 rows, out-of-generator, Hindi sample | Data card complete |
+| **2** | Simulator, 2,000 rows, out-of-generator, clean controls | Data card complete |
 | **3** | Base model + calculator baseline | **Go/no-go:** if base+tool F1 ≥ 0.75, pivot or narrow |
 | **4** | AutoScientist SFT, 3 iterations, eval | Tuned beats base on held-out |
 | **5** | Gradio demo, samples, Hindi toggle, evidence pack | Demo works logged out |
@@ -87,6 +89,19 @@ The stage-wise plan is in [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The short vers
 | **7** | Idea description, video, submission | Submitted by 16 Dec |
 
 The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): the regex baseline is perfect on the clean template and fails on the adversarial layout, which is the model's real job. The exact Adaption upload/training/eval commands are in [`docs/ADAPTION-RUNBOOK.md`](docs/ADAPTION-RUNBOOK.md).
+
+## Results so far
+
+| System | Split | Numeric-field F1 | Finding F1 | Rupee MAE | Clean FP |
+|---|---|---:|---:|---:|---:|
+| Rule engine (structured input) | — | 1.00 | 1.00 | ₹0 | 0.00 |
+| Regex parser + rules | `test_in` | 1.00 | 1.00 | ₹0 | 0.00 |
+| Regex parser + rules | `test_out` (adversarial) | 0.00 | 0.00 | ₹631.70 | 0.00 |
+| Qwen3-4B proxy | `test_in` | 1.00 | 0.286 | ₹0 | 1.00 |
+| Qwen3-4B proxy | `test_out` (adversarial) | 0.919 | 0.00 | ₹696.37 | 1.00 |
+| Tuned Qwen3.5-4B + rules | `test_out` | pending | pending | pending | pending |
+
+The regex parser is perfect on its own template and fails on the adversarial layout. The 4B proxy extracts numbers but misses `pay_date`, so Form V flags clean payslips. That gap is the fine-tune’s job. The local MLX eval fills the last row; the platform’s `best_win_rate` is not used as evidence (see the model card). UAN and bank account are redacted in the demo and are not part of the numeric-field score.
 
 ## The model vs the rules
 

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from payhaq.demo.app import render_findings, run
+from payhaq.demo.app import render_findings, run, run_ui
 from payhaq.demo.evidence import build_evidence_pack
 from payhaq.demo.localize import summary as localized_summary
 from payhaq.demo.redact import mask_value, redact_employee, redact_name
@@ -48,6 +48,7 @@ def test_run_with_sample():
     assert total != "₹0.00"
     assert rows
     assert "Dear HR" in letter
+    assert "Ravi Kumar" not in letter
     assert evidence and Path(evidence).exists()
     assert "pf_wrong_base" in raw
     assert "Tax-break leads" in tax
@@ -85,3 +86,16 @@ def test_render_findings():
     assert "<script>" not in render_findings(
         [["x", "1", "2", "3", "<script>alert(1)</script>", "safe"]]
     )
+
+
+def test_run_ui_order():
+    summary, total, table, tax, letter, evidence, raw = run_ui(
+        "pf_error_payslip.json", "", "English"
+    )
+    assert "finding" in summary.lower()
+    assert total == "₹3,816.00"
+    assert "<table" in table
+    assert "Tax-break leads" in tax
+    assert "Dear HR" in letter
+    assert evidence and Path(evidence).exists()
+    assert "pf_wrong_base" in raw

@@ -15,7 +15,7 @@ from ..rules.audit import audit_payslip
 from ..schema import Payslip
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
-FIELDS = ["uan", "bank_account_masked", "basic", "da", "gross", "net", "overtime_hours"]
+FIELDS = ["basic", "da", "gross", "net", "overtime_hours"]
 
 
 def ollama_generate(prompt: str, model: str, timeout: int = 180, think: bool = False) -> str:

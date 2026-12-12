@@ -19,8 +19,8 @@
 | Run status | `succeeded`, 3/3 iterations, eval loss `0.0134`, 92 steps |
 | Adapter | 162 MB PEFT LoRA (`artifacts/best-checkpoint`) |
 | Platform win rate | `0.0` — likely an eval artifact: gold completions run up to 980 tokens, and the platform's serving cap is not exposed. Local eval uses 1100 tokens. |
-| Language | English; Hindi sample via Expand |
-| License | Code/adapter: MIT; base model license applies (check the base model card) |
+| Language | English training; Hindi UI localization only |
+| License | Adapter: Apache-2.0 (inherits the base model); code: MIT |
 
 ## 2. Intended use
 
@@ -39,22 +39,24 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 - 2,000 synthetic Karnataka payslips (531 clean, 26.6%): 1,400 standard + 300 independent + 300 noisy.
 - Exact labels from a payroll simulator + rule engine.
 - Six error types: PF wrong base, ESI wrongly deducted, PT wrong, overtime not 2×, unauthorised deduction, Form V missing.
-- Hindi sample via Adaption Expand.
+- No Hindi training rows in v0. The demo localizes the summary and letter; the model itself is English-only.
 
 ## 5. Evaluation
 
-| System | Finding F1 | Extraction F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
+| System | Finding F1 | Numeric-field F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
 |---|---:|---:|---:|---:|---:|---:|
 | Rule engine (structured) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
-| Base Qwen3-4B (clean split) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
-| Base Qwen3-4B (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
+| Qwen3-4B proxy (clean split) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
+| Qwen3-4B proxy (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
 | Tuned Qwen3.5-4B (in-generator) | pending | pending | pending | pending | pending | pending |
 | Tuned Qwen3.5-4B (adversarial) | pending | pending | pending | pending | pending | pending |
-| Tuned Qwen3.5-4B (Hindi) | pending | pending | pending | pending | pending | pending |
+| Tuned Qwen3.5-4B (clean control) | pending | pending | pending | pending | pending | pending |
 
 **Report the out-of-generator row.** A model that only works on the simulator is a demo, not a release.
 
-**Local eval protocol:** `mlx-community/Qwen3.5-4B-MLX-4bit` (4-bit) + the PEFT adapter, greedy decoding, `enable_thinking=False`, max 900 tokens. The Adaption run trained on `togethercomputer/Qwen3.5-4B`; the public `Qwen/Qwen3.5-4B` is the same architecture/weight family and is used because the Together repo is gated. This is an approximation of the trained base, not a bit-identical reproduction.
+**Local eval protocol:** `mlx-community/Qwen3.5-4B-MLX-4bit` (4-bit) + the PEFT adapter, greedy decoding, `enable_thinking=False`, max 1100 tokens. The Adaption run trained on `togethercomputer/Qwen3.5-4B`; the public `Qwen/Qwen3.5-4B` is used because the Together repo is gated. We assume the two are the same released weights; this is an approximation, not a bit-identical reproduction.
+
+**Sample sizes:** the tuned in-generator and clean-control rows are stratified samples; the 30-row adversarial set is run in full. Baseline rows are full splits. Small samples mean the tuned numbers are a signal, not a precise estimate.
 
 ## 6. Limitations
 

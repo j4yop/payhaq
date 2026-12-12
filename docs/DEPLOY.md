@@ -1,6 +1,6 @@
 # Deploy the PayHaq Demo to Hugging Face Spaces
 
-**Live now (temporary Gradio share):** https://d9691574f21b51a766.gradio.live
+**Live now (temporary Gradio share):** https://509733d4ccafd2c5b9.gradio.live
 The Space is the permanent release link.
 
 The Space is a **Gradio demo of the rule-engine baseline**. The fine-tuned

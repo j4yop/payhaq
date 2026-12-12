@@ -37,7 +37,7 @@ The `completion` is the structured Payslip extraction target; `meta.gold_audit` 
 | Test (in-generator) | 250 | Standard renderer |
 | Test (out-of-generator) | 30 | Adversarial layout from `simulator/adversarial.py`; never used in training |
 | Clean control | 200 | False-positive rate |
-| Hindi sample | deferred | Stage 5 via Adaption Expand |
+| Hindi sample | deferred | v0 has no Hindi training rows; the demo localizes the UI only |
 
 ### Generated v0 stats
 
@@ -64,7 +64,7 @@ The `completion` is the structured Payslip extraction target; `meta.gold_audit` 
 1. **Profiles:** basic, DA, HRA, special allowance, conveyance, overtime, LOP, zone, skill, TDS, loan.
 2. **Payroll calculator:** PF, ESI, Karnataka PT, overtime, net pay.
 3. **Error injector:** 0–2 errors per payslip, exact labels and deltas.
-4. **Renderer:** standard and compact layouts; English (Hindi sample via Expand).
+4. **Renderer:** standard and compact layouts; English only in v0.
 5. **Audit engine:** produces `meta.gold_audit` for evaluation; the model's `completion` is the extraction, not the audit.
 
 ## 5. Labels
@@ -87,7 +87,7 @@ Deterministic. The label comes from the simulator's state and the rule engine, n
 - The minimum-wage table is **illustrative** for "Shops and Commercial Establishments"; replace it with the exact 22 May 2026 notification.
 - TDS is recorded, not fully audited.
 - The payslip layouts are synthetic; real ADP/Zoho/Keka/greytHR layouts may differ.
-- The Hindi sample is a translation, not a native speaker's rewrite.
+- v0 has no Hindi training rows; do not claim Hindi extraction. The demo UI is localized.
 - The data is not legal advice.
 
 ## 8. Ethical / privacy notes
