@@ -40,7 +40,9 @@ def main() -> None:
     gen.add_argument("--out", type=Path, default=Path("data/demo.jsonl"))
     gen.add_argument("--clean-out", type=Path, default=None)
     gen.add_argument("--seed", type=int, default=42)
-    gen.add_argument("--template", choices=["standard", "compact"], default="standard")
+    gen.add_argument("--template", choices=["standard", "compact", "independent", "noisy"], default="standard")
+    gen.add_argument("--noisy-variant", choices=["train", "test"], default="train")
+    gen.add_argument("--id-prefix", default="payhaq")
 
     audit = sub.add_parser("audit", help="Audit one payslip JSON")
     audit.add_argument("path", type=Path)
@@ -56,6 +58,8 @@ def main() -> None:
             args.clean_out,
             seed=args.seed,
             template=args.template,
+            noisy_variant=args.noisy_variant,
+            id_prefix=args.id_prefix,
         )
         print(json.dumps(stats, indent=2))
     elif args.command == "audit":

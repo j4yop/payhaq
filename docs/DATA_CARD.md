@@ -32,12 +32,32 @@ The `payslip` field is the structured gold record; the `completion` is the audit
 
 | Split | Rows | Notes |
 |---|---:|---|
-| Train | 2,000 | 25% clean |
-| Dev | 250 | Error analysis |
-| Test (in-generator) | 250 | Same renderer |
-| Test (out-of-generator) | 30 | Second renderer / real-redacted |
+| Train | 2,000 | 1,400 standard + 300 independent + 300 noisy (`train` variant) |
+| Dev | 250 | Standard renderer; error analysis |
+| Test (in-generator) | 250 | Standard renderer |
+| Test (out-of-generator) | 30 | Noisy `test` variant: unseen labels, order, and amount formats |
 | Clean control | 200 | False-positive rate |
-| Hindi sample | 300–500 | Expand / translated |
+| Hindi sample | deferred | Stage 5 via Adaption Expand |
+
+### Generated v0 stats
+
+| Metric | Value |
+|---|---:|
+| Train rows | 2,000 |
+| Train clean | 491 (24.5%) |
+| Train error rows | 1,509 |
+| PF wrong base | 272 |
+| Overtime not 2× | 237 |
+| Professional tax wrong | 253 |
+| ESI wrongly deducted | 222 |
+| Form V missing | 286 |
+| Unauthorised deduction | 239 |
+| Mean rupee owed (error rows) | ₹937.80 |
+| Validation errors | 0 |
+
+`form_v_missing_fields` is a compliance finding with a zero rupee delta; the mean rupee figure excludes it from the headline.
+
+**Out-of-generator note:** the noisy `test` variant is a different label vocabulary and amount format from the `train` variant, but it is still synthetic. It tests robustness, not real-world OCR. Replace it with real/redacted payslips before a production claim.
 
 ## 4. Generation
 

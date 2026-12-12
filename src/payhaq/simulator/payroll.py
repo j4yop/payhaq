@@ -98,3 +98,32 @@ def recalculate(payslip: Payslip) -> Payslip:
         payslip.gross - sum(line.amount for line in payslip.deductions), 2
     )
     return payslip
+
+
+def _set_deduction(lines: list[Line], needle: str, amount: float) -> None:
+    for line in lines:
+        if needle in line.label.lower():
+            line.amount = round(float(amount), 2)
+            return
+    lines.append(Line(needle.title(), round(float(amount), 2), "deduction"))
+
+
+def refresh_esi_pt(payslip: Payslip) -> Payslip:
+    """Keep ESI and PT consistent after a change to gross wages.
+
+    Overtime changes gross; ESI eligibility/amount and PT can change with
+    it. Refresh those lines so the only finding is the intended overtime
+    error, not a stale secondary one.
+    """
+
+    month = int(payslip.pay_month.split("-")[1])
+    _set_deduction(payslip.deductions, "esi", employee_esi(payslip.gross))
+    _set_deduction(
+        payslip.deductions,
+        "professional tax",
+        karnataka_pt(payslip.gross, month),
+    )
+    for line in payslip.employer_contributions:
+        if "esi" in line.label.lower():
+            line.amount = employer_esi(payslip.gross)
+    return recalculate(payslip)

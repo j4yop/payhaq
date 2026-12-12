@@ -9,6 +9,8 @@ from pathlib import Path
 
 from ..rules.audit import audit_payslip
 from .errors import inject_random_error
+from .independent import render_independent
+from .noisy import render_noisy
 from .payroll import build_payslip
 from .profiles import random_profile
 from .render import render_compact, render_text
@@ -25,8 +27,15 @@ SYSTEM_PROMPT = (
 )
 
 
-def build_prompt(payslip, template: str = "standard") -> str:
-    body = render_compact(payslip) if template == "compact" else render_text(payslip)
+def build_prompt(payslip, template: str = "standard", noisy_variant: str = "train") -> str:
+    if template == "compact":
+        body = render_compact(payslip)
+    elif template == "independent":
+        body = render_independent(payslip)
+    elif template == "noisy":
+        body = render_noisy(payslip, variant=noisy_variant)
+    else:
+        body = render_text(payslip)
     return f"{SYSTEM_PROMPT}\n\nPAYSLIP\n-------\n{body}\n\nAUDIT JSON\n----------"
 
 
@@ -38,6 +47,8 @@ def generate_dataset(
     seed: int = 42,
     template: str = "standard",
     clean_rate: float = 0.25,
+    noisy_variant: str = "train",
+    id_prefix: str = "payhaq",
 ) -> dict[str, int]:
     out.parent.mkdir(parents=True, exist_ok=True)
     if clean_out:
@@ -57,10 +68,10 @@ def generate_dataset(
                 payslip, _injected = inject_random_error(payslip, rng)
 
             audit = audit_payslip(payslip)
-            prompt = build_prompt(payslip, template)
+            prompt = build_prompt(payslip, template, noisy_variant)
             completion = json.dumps(audit.to_dict(), ensure_ascii=False, indent=2)
             record = {
-                "id": f"payhaq-{i:06d}",
+                "id": f"{id_prefix}-{i:06d}",
                 "prompt": prompt,
                 "completion": completion,
                 "meta": {

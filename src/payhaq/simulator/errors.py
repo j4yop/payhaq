@@ -14,7 +14,7 @@ from ..rules.overtime import overtime_pay
 from ..rules.pf import employee_pf
 from ..rules.pt import karnataka_pt
 from ..schema import Finding, Line, Payslip
-from .payroll import recalculate
+from .payroll import recalculate, refresh_esi_pt
 
 ERROR_TYPES = [
     "pf_wrong_base",
@@ -90,6 +90,7 @@ def inject_overtime_not_double(payslip: Payslip) -> tuple[Payslip, Finding]:
     actual = overtime_pay(p.basic, p.da, p.days_in_month, p.overtime_hours, multiplier=1.0)
     _set_line(p.earnings, "Overtime", actual, "earning")
     recalculate(p)
+    refresh_esi_pt(p)
     return p, Finding(
         error_type="overtime_not_double",
         expected=expected,
