@@ -79,7 +79,7 @@ The stage-wise plan is in [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The short vers
 |---|---|---|
 | **0** | Repo, accounts, credits, local env | `pytest` green |
 | **1** | Rule pack, schema, 20 gold payslips | 20/20 hand-checked |
-| **2** | Simulator, 2,000 rows, out-of-generator, Hindi sample | Data card complete |
+| **2** | Simulator, 2,000 rows, out-of-generator, clean controls | Data card complete |
 | **3** | Base model + calculator baseline | **Go/no-go:** if base+tool F1 ≥ 0.75, pivot or narrow |
 | **4** | AutoScientist SFT, 3 iterations, eval | Tuned beats base on held-out |
 | **5** | Gradio demo, samples, Hindi toggle, evidence pack | Demo works logged out |
