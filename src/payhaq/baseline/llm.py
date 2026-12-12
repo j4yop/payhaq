@@ -18,13 +18,14 @@ OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
 FIELDS = ["uan", "bank_account_masked", "basic", "da", "gross", "net", "overtime_hours"]
 
 
-def ollama_generate(prompt: str, model: str, timeout: int = 180) -> str:
+def ollama_generate(prompt: str, model: str, timeout: int = 180, think: bool = False) -> str:
     payload = {
         "model": model,
         "prompt": prompt,
         "stream": False,
         "format": "json",
-        "options": {"temperature": 0, "num_predict": 768},
+        "think": think,
+        "options": {"temperature": 0, "num_predict": 1024},
     }
     request = urllib.request.Request(
         OLLAMA_URL,
@@ -67,7 +68,7 @@ def evaluate_llm(records: list[dict], model: str, limit: int = 5) -> dict:
             clean_rows += 1
 
         try:
-            raw = ollama_generate(row["prompt"], model)
+            raw = ollama_generate(row["prompt"], model, think=False)
             data = extract_json(raw)
             valid += 1
             if all(key in data for key in ("employee", "earnings", "gross", "net")):

@@ -1,7 +1,8 @@
 """PayHaq Gradio demo.
 
-This is the rule-engine baseline. The fine-tuned model will replace the
-extraction step; the audit engine and the UI stay the same.
+The current demo uses the deterministic rule engine as the extraction/audit
+baseline. The fine-tuned model will replace the extraction step; the audit
+engine, evidence pack, and UI stay the same.
 """
 
 from __future__ import annotations
@@ -9,9 +10,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ..baseline.parser import ParseError, parse_payslip_text
 from ..formatting import format_inr
 from ..rules.audit import audit_payslip
 from ..schema import Payslip
+from .evidence import write_evidence_pack
+from .localize import build_letter
+from .localize import summary as localized_summary
+from .redact import redact_employee
 
 try:  # Gradio is an optional extra.
     import gradio as gr
@@ -27,58 +33,57 @@ SAMPLE_NAMES = [
 ]
 
 
-def build_letter(payslip: Payslip, audit) -> str:
-    if audit.clean:
+def _load_sample(name: str) -> Payslip:
+    path = SAMPLES / name
+    return Payslip.from_dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+def run(sample_name: str | None, pasted_text: str, language: str):
+    try:
+        if pasted_text and pasted_text.strip():
+            payslip = parse_payslip_text(pasted_text)
+        else:
+            payslip = _load_sample(sample_name or SAMPLE_NAMES[0])
+    except (ParseError, ValueError, OSError) as exc:
         return (
-            "No correction is needed on this payslip based on the checked rules.\n\n"
-            "Keep this audit with your records."
+            (
+                f"Could not read this payslip: {exc}. Use a standard or independent "
+                "layout, or pick one of the samples."
+            ),
+            "—",
+            [],
+            "",
+            None,
+            "{}",
         )
-    lines = [
-        "Dear HR / Payroll Team,",
-        "",
-        (
-            f"I am writing about my payslip for {payslip.pay_month}. "
-            "I found the following:"
-        ),
-        "",
-    ]
-    for finding in audit.findings:
-        lines.append(
-            f"- {finding.error_type}: {format_inr(finding.delta)} — {finding.evidence}"
-        )
-    lines += [
-        "",
-        f"Total amount I believe is owed: {format_inr(audit.total_underpayment)}.",
-        "",
-        "Please review and correct the payslip. I am happy to share the calculation.",
-        "",
-        "Regards,",
-        payslip.employee.name,
-    ]
-    return "\n".join(lines)
 
-
-def run(sample_name: str):
-    path = SAMPLES / sample_name
-    data = json.loads(path.read_text(encoding="utf-8"))
-    payslip = Payslip.from_dict(data)
     audit = audit_payslip(payslip)
+    employee = redact_employee(payslip.employee)
     rows = [
         [
-            f.error_type,
-            format_inr(f.expected),
-            format_inr(f.actual),
-            format_inr(f.delta),
-            f.rule,
-            f.evidence,
+            finding.error_type,
+            format_inr(finding.expected),
+            format_inr(finding.actual),
+            format_inr(finding.delta),
+            finding.rule,
+            finding.evidence,
         ]
-        for f in audit.findings
+        for finding in audit.findings
     ]
+    evidence_path = write_evidence_pack(payslip, audit, language=language)
+    header = (
+        f"**Employee:** {employee['name']} ({employee['employee_id']})  \n"
+        f"**UAN:** {employee['uan']}  \n"
+        f"**Bank A/c:** {employee['bank_account_masked']}  \n"
+        f"**Pay period:** {payslip.pay_month}"
+    )
+    summary = f"{header}\n\n{localized_summary(audit, language=language)}"
     return (
-        audit.summary,
+        summary,
         format_inr(audit.total_underpayment),
         rows,
-        build_letter(payslip, audit),
+        build_letter(payslip, audit, language=language),
+        str(evidence_path),
         json.dumps(audit.to_dict(), ensure_ascii=False, indent=2),
     )
 
@@ -93,13 +98,27 @@ def main() -> None:
     with gr.Blocks(title="PayHaq — Your payslip owes you") as demo:
         gr.Markdown(
             "# PayHaq\n"
-            "**Your payslip owes you.** Pick a sample payslip and audit it against "
-            "the Karnataka-first rule pack. This is an audit, not legal advice."
+            "**Your payslip owes you.** Paste a payslip or pick a sample, then "
+            "audit it against the Karnataka-first rule pack. This is the "
+            "rule-engine baseline; the fine-tuned model will replace extraction. "
+            "**Use synthetic samples only — do not paste real PII.** "
+            "This is an audit, not legal advice."
         )
-        sample = gr.Dropdown(
-            choices=SAMPLE_NAMES,
-            value="pf_error_payslip.json",
-            label="Sample payslip",
+        with gr.Row():
+            sample = gr.Dropdown(
+                choices=SAMPLE_NAMES,
+                value="pf_error_payslip.json",
+                label="Sample payslip",
+            )
+            language = gr.Radio(
+                choices=["English", "हिंदी"],
+                value="English",
+                label="Summary / letter language",
+            )
+        pasted = gr.Textbox(
+            label="Or paste a payslip (optional)",
+            lines=8,
+            placeholder="Paste a standard or independent payslip text here...",
         )
         button = gr.Button("Audit payslip", variant="primary")
         summary = gr.Markdown()
@@ -110,11 +129,12 @@ def main() -> None:
             wrap=True,
         )
         letter = gr.Textbox(label="Ask-HR letter", lines=10)
+        evidence = gr.File(label="Download evidence pack")
         raw = gr.Textbox(label="Audit JSON", lines=12)
 
-        outputs = [summary, total, table, letter, raw]
-        button.click(run, inputs=sample, outputs=outputs)
-        demo.load(run, inputs=sample, outputs=outputs)
+        outputs = [summary, total, table, letter, evidence, raw]
+        button.click(run, inputs=[sample, pasted, language], outputs=outputs)
+        demo.load(run, inputs=[sample, pasted, language], outputs=outputs)
 
     demo.launch()
 
