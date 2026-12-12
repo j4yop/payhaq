@@ -1,7 +1,12 @@
 # Deploy the PayHaq Demo to Hugging Face Spaces
 
-The Space is a **Gradio demo of the rule-engine baseline**. After training, the
-same UI will use the fine-tuned model for extraction.
+**Live now (temporary Gradio share):** https://d9691574f21b51a766.gradio.live
+The Space is the permanent release link.
+
+The Space is a **Gradio demo of the rule-engine baseline**. The fine-tuned
+Qwen3.5-4B checkpoint is evaluated separately; a 4B model needs a GPU Space or
+a hosted inference endpoint, so the free CPU Space keeps the deterministic
+extractor.
 
 ## 1. Build the bundle
 
@@ -70,13 +75,14 @@ Or use the Space web UI: **New Space → Gradio → upload the contents of
 - Download the evidence pack.
 - Switch to हिंदी: summary and letter change; rule citations stay English.
 
-## 5. Update after training
+## 5. After the tuned eval
 
-Once the Qwen3.5-4B checkpoint is evaluated:
-
-1. Replace the parser in `src/payhaq/demo/app.py` with the model extraction call.
-2. Rebuild the bundle.
-3. Re-upload with `commit_message="PayHaq v0.1.0 — tuned model"`.
+1. If the tuned model beats the regex parser on `test_out` and a GPU Space is
+   available, add a **Rules / Tuned model** toggle; keep rules as the default.
+2. If it does not, keep the rule-engine Space and publish the model card with
+   the measured gap. Do not claim a model win the eval does not show.
+3. Rebuild the bundle and re-upload with
+   `commit_message="PayHaq v0.1.0 — tuned model"` only if step 1 is true.
 4. Add the Space URL to the HackCulture submission.
 
 ## Notes
