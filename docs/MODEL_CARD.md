@@ -46,8 +46,8 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 | System | Finding F1 | Extraction F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
 |---|---:|---:|---:|---:|---:|---:|
 | Rule engine (structured) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
-| Base Qwen3-4B (clean split) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
-| Base Qwen3-4B (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
+| Qwen3-4B proxy (clean split) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
+| Qwen3-4B proxy (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
 | Tuned Qwen3.5-4B (in-generator) | pending | pending | pending | pending | pending | pending |
 | Tuned Qwen3.5-4B (adversarial) | pending | pending | pending | pending | pending | pending |
 | Tuned Qwen3.5-4B (clean control) | pending | pending | pending | pending | pending | pending |
