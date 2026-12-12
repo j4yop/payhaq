@@ -37,8 +37,9 @@ pinned: false
 # PayHaq
 
 **Your payslip owes you.** An India-first payslip auditor for PF, ESI,
-professional tax, overtime, and Form V. This demo uses the deterministic
-rule-engine baseline; the fine-tuned Qwen3.5-4B extraction model is next.
+professional tax, overtime, and Form V, with tax-break leads. This demo uses
+the deterministic rule engine; the fine-tuned Qwen3.5-4B adapter is released
+separately because a 4B model needs a GPU Space.
 
 Use synthetic samples only. This is an audit, not legal advice.
 '''
