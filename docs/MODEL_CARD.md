@@ -1,17 +1,21 @@
 # Model Card — PayHaq Audit 4B (v0)
 
-> **Status:** template. Fill the eval table and base-model license at release.
+> **Status:** training launched on Adaption (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 0/3 iterations at the time of writing). Fill the tuned rows when the run completes.
 
 ## 1. Model details
 
 | Field | Value |
 |---|---|
 | Model name | PayHaq Audit 4B |
-| Base model | `Qwen/Qwen3.5-4B` (or `google/gemma-3-4b-it`) |
+| Base model | `Qwen/Qwen3.5-4B` |
 | Method | SFT (instruction), LoRA |
-| Iterations | 2 (`max_iterations=2`) |
+| Iterations | 3 (`max_iterations=3`, app default) |
+| Epochs | 4 |
+| LoRA | rank 32, alpha 64, all linear layers |
 | Target win rate | 0.70 |
-| Training data | PayHaq Synthetic Payslips v0 (2,000 rows) |
+| Training data | PayHaq Synthetic Payslips v0 (2,000 rows; 531 clean) |
+| Dataset ID | `148b5747-96cf-4fbc-9824-4b17c85080c9` |
+| Training run | `f21521c0-38b7-4ef2-bc94-e98b316726de` |
 | Language | English; Hindi sample via Expand |
 | License | Code/adapter: MIT; base model license applies (check the base model card) |
 
@@ -29,7 +33,7 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 
 ## 4. Training data
 
-- 2,000 synthetic Karnataka payslips, 25% clean.
+- 2,000 synthetic Karnataka payslips (531 clean, 26.6%): 1,400 standard + 300 independent + 300 noisy.
 - Exact labels from a payroll simulator + rule engine.
 - Six error types: PF wrong base, ESI wrongly deducted, PT wrong, overtime not 2×, unauthorised deduction, Form V missing.
 - Hindi sample via Adaption Expand.
@@ -38,12 +42,12 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 
 | System | Finding F1 | Extraction F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
 |---|---:|---:|---:|---:|---:|---:|
-| Rule engine | | | | | | |
-| Base model | | | | | | |
-| Base + calculator | | | | | | |
-| Tuned (in-generator) | | | | | | |
-| Tuned (out-of-generator) | | | | | | |
-| Tuned (Hindi) | | | | | | |
+| Rule engine (structured) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
+| Base Qwen3-4B (clean split) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
+| Base Qwen3-4B (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
+| Tuned Qwen3.5-4B (in-generator) | pending | pending | pending | pending | pending | pending |
+| Tuned Qwen3.5-4B (adversarial) | pending | pending | pending | pending | pending | pending |
+| Tuned Qwen3.5-4B (Hindi) | pending | pending | pending | pending | pending | pending |
 
 **Report the out-of-generator row.** A model that only works on the simulator is a demo, not a release.
 
