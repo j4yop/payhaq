@@ -95,12 +95,16 @@ def attach_adapter(model: Any, adapter_dir: Path) -> int:
     return len(converted)
 
 
-def build_prompt(tokenizer: Any, payslip_text: str) -> str:
+def build_prompt(tokenizer: Any, payslip_text: str, thinking: bool = False) -> str:
+    kwargs: dict[str, Any] = {
+        "tokenize": False,
+        "add_generation_prompt": True,
+    }
+    if not thinking:
+        kwargs["enable_thinking"] = False
     return tokenizer.apply_chat_template(
         [{"role": "user", "content": payslip_text}],
-        tokenize=False,
-        add_generation_prompt=True,
-        enable_thinking=False,
+        **kwargs,
     )
 
 
@@ -138,6 +142,7 @@ def evaluate_rows(
     tokenizer: Any,
     max_tokens: int,
     raw_out: Path,
+    thinking: bool = False,
 ) -> dict[str, float]:
     pred_types: list[str] = []
     true_types: list[str] = []
@@ -162,7 +167,7 @@ def evaluate_rows(
             if gold.get("clean"):
                 clean_rows += 1
 
-            prompt = build_prompt(tokenizer, row["prompt"])
+            prompt = build_prompt(tokenizer, row["prompt"], thinking=thinking)
             try:
                 raw = generate(
                     model,
@@ -262,6 +267,11 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=0, help="Rows per split; 0 means all.")
     parser.add_argument("--stride", type=int, default=1, help="Take every Nth row first.")
     parser.add_argument("--max-tokens", type=int, default=1100)
+    parser.add_argument(
+        "--thinking",
+        action="store_true",
+        help="Use Qwen's default thinking prompt instead of an empty think block.",
+    )
     parser.add_argument("--no-adapter", action="store_true", help="Evaluate the base model.")
     parser.add_argument("--out", type=Path, default=Path("artifacts/tuned_eval.json"))
     parser.add_argument(
@@ -288,7 +298,14 @@ def main() -> None:
         rows = load_rows(path, args.limit, args.stride)
         print(f"evaluating {path} ({len(rows)} rows) ...", flush=True)
         raw_path = args.raw_out.with_name(f"{args.raw_out.stem}_{path.stem}.jsonl")
-        report = evaluate_rows(rows, model, tokenizer, args.max_tokens, raw_path)
+        report = evaluate_rows(
+            rows,
+            model,
+            tokenizer,
+            args.max_tokens,
+            raw_path,
+            thinking=args.thinking,
+        )
         report["path"] = str(path)
         report["adapter"] = None if args.no_adapter else str(args.adapter)
         reports.append(report)
