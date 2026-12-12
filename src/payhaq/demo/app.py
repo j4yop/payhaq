@@ -160,7 +160,8 @@ def run_ui(sample_name: str | None, pasted_text: str, language: str):
 
     result = list(run(sample_name, pasted_text, language))
     result[2] = render_findings(result[2])
-    return tuple(result)
+    # UI order: summary, total, table, tax leads, letter, evidence, raw JSON.
+    return (result[0], result[1], result[2], result[6], result[3], result[4], result[5])
 
 
 def main() -> None:
@@ -200,12 +201,12 @@ def main() -> None:
         total = gr.Textbox(label="Total owed", interactive=False)
         gr.Markdown("### Findings")
         table = gr.HTML()
+        tax = gr.Markdown()
         letter = gr.Textbox(label="Ask-HR letter", lines=10)
         evidence = gr.File(label="Download evidence pack")
         raw = gr.Textbox(label="Audit JSON", lines=12)
-        tax = gr.Markdown()
 
-        outputs = [summary, total, table, letter, evidence, raw, tax]
+        outputs = [summary, total, table, tax, letter, evidence, raw]
         button.click(run_ui, inputs=[sample, pasted, language], outputs=outputs)
         demo.load(run_ui, inputs=[sample, pasted, language], outputs=outputs)
 
