@@ -2,7 +2,7 @@
 
 **Your payslip owes you.**
 
-PayHaq is an India-first payslip auditor. Upload an Indian payslip; PayHaq checks PF, ESI, professional tax, minimum wage, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look.
+PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks PF, ESI, professional tax, minimum wage, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look.
 
 **Live demo:** **https://d9691574f21b51a766.gradio.live** (temporary Gradio share; the HF Space is the permanent link at release). Pick the PF-error sample and press **Audit payslip**.
 

@@ -6,7 +6,7 @@
 
 ## 1. One-liner
 
-**PayHaq — your payslip owes you.** Upload an Indian payslip; PayHaq audits PF, ESI, professional tax, overtime, and Form V, and returns the exact rupees owed with the rule citation and an “ask HR” letter. TDS and tax-break items are surfaced as leads for a second look, not as automatic findings.
+**PayHaq — your payslip owes you.** Paste an Indian payslip; PayHaq audits PF, ESI, professional tax, overtime, and Form V, and returns the exact rupees owed with the rule citation and an “ask HR” letter. TDS and tax-break items are surfaced as leads for a second look, not as automatic findings.
 
 ## 2. The problem
 
