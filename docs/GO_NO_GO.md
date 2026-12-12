@@ -62,3 +62,10 @@ In any of those cases, **narrow to three error types** (PF, overtime, PT) and sh
 ## 5. Next step
 
 Run the 4B base + calculator smoke test on Adaption, then launch the first AutoScientist SFT run with the mixed training set. Full commands and decision gates: [`docs/ADAPTION-RUNBOOK.md`](ADAPTION-RUNBOOK.md).
+
+## 6. Post-training update (13 December)
+
+- The Qwen3.5-4B SFT run **succeeded**: 3/3 iterations, eval loss `0.0134`, 92 steps, adapter downloadable (162 MB).
+- The platform reported `best_win_rate: 0.0`. That number is not used as the primary signal: gold completions run up to 980 tokens, and the platform's serving cap is not exposed. A low cap would truncate every JSON and produce a tie/loss.
+- The local MLX eval (`scripts/eval_tuned_mlx.py`) loads the 4-bit base, attaches the PEFT adapter, generates with a 1100-token cap, and audits with the same rule engine. It reports field F1, finding F1, rupee MAE, exact total, JSON validity, clean FP, and `pay_date` accuracy.
+- **Decision rule:** if the tuned model beats the regex parser on `test_out` field extraction and reduces clean FP, wire it into the demo as an optional extractor. If it does not, keep the rule engine as the production path and report the measured gap in the model card. Do not claim a win the eval does not show.
