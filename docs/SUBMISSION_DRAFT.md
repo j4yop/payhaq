@@ -1,6 +1,6 @@
 # PayHaq — HackCulture Submission Draft
 
-> **Status:** draft. Replace `[TUNED_RESULTS]`, `[HF_LINK]`, `[KAGGLE_LINK]`, `[DEMO_LINK]`, and `[VIDEO_LINK]` after the Qwen3.5-4B run completes.
+> **Status:** training complete (3/3 iterations, eval loss `0.0134`); tuned local eval running. Replace `[TUNED_RESULTS]`, `[HF_LINK]`, `[KAGGLE_LINK]`, and `[VIDEO_LINK]` after the MLX eval and release uploads.
 
 ---
 
@@ -84,7 +84,7 @@ source .venv/bin/activate
 make demo
 ```
 
-Public Space: `[DEMO_LINK]`
+Public demo: **https://d9691574f21b51a766.gradio.live** (temporary Gradio share, up to one week; the HF Space is the permanent link).
 
 Features:
 
@@ -122,7 +122,7 @@ Features:
 | Hugging Face link | `[HF_LINK]` |
 | GitHub | https://github.com/j4yop/payhaq |
 | Social links | `[LINKEDIN_POST]`, `[X_POST]` |
-| Additional URL | `[DEMO_LINK]` |
+| Additional URL | https://d9691574f21b51a766.gradio.live |
 
 ## 12. Pre-submit checklist
 

@@ -8,6 +8,7 @@ engine, evidence pack, and UI stay the same.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from ..baseline.parser import ParseError, parse_payslip_text
@@ -136,7 +137,11 @@ def main() -> None:
         button.click(run, inputs=[sample, pasted, language], outputs=outputs)
         demo.load(run, inputs=[sample, pasted, language], outputs=outputs)
 
-    demo.launch()
+    demo.launch(
+        server_name=os.environ.get("PAYHAQ_HOST", "127.0.0.1"),
+        server_port=int(os.environ.get("PAYHAQ_PORT", "7860")),
+        share=os.environ.get("PAYHAQ_SHARE", "0") == "1",
+    )
 
 
 if __name__ == "__main__":

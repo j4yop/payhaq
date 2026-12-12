@@ -1,6 +1,6 @@
 # Model Card — PayHaq Audit 4B (v0)
 
-> **Status:** training launched on Adaption (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 0/3 iterations at the time of writing). Fill the tuned rows when the run completes.
+> **Status:** training completed on 12 December 2026 (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 3/3 iterations, eval loss `0.0134`). The adapter downloaded cleanly. The platform's `best_win_rate` is `0.0`, which is not consistent with the loss curve and is treated as an evaluation artifact until the local MLX eval finishes. Tuned rows below are pending that run.
 
 ## 1. Model details
 
@@ -16,6 +16,9 @@
 | Training data | PayHaq Synthetic Payslips v0 (2,000 rows; 531 clean) |
 | Dataset ID | `148b5747-96cf-4fbc-9824-4b17c85080c9` |
 | Training run | `f21521c0-38b7-4ef2-bc94-e98b316726de` |
+| Run status | `succeeded`, 3/3 iterations, eval loss `0.0134`, 92 steps |
+| Adapter | 162 MB PEFT LoRA (`artifacts/best-checkpoint`) |
+| Platform win rate | `0.0` (not reproducible from the loss curve; local eval is the primary signal) |
 | Language | English; Hindi sample via Expand |
 | License | Code/adapter: MIT; base model license applies (check the base model card) |
 
@@ -50,6 +53,8 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 | Tuned Qwen3.5-4B (Hindi) | pending | pending | pending | pending | pending | pending |
 
 **Report the out-of-generator row.** A model that only works on the simulator is a demo, not a release.
+
+**Local eval protocol:** `mlx-community/Qwen3.5-4B-MLX-4bit` (4-bit) + the PEFT adapter, greedy decoding, `enable_thinking=False`, max 900 tokens. The Adaption run trained on `togethercomputer/Qwen3.5-4B`; the public `Qwen/Qwen3.5-4B` is the same architecture/weight family and is used because the Together repo is gated. This is an approximation of the trained base, not a bit-identical reproduction.
 
 ## 6. Limitations
 
