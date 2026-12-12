@@ -1,9 +1,8 @@
 """Local Ollama baseline for the PayHaq extraction task.
 
-This is a smoke baseline, not the final 4B model. It calls a local Ollama
-model with JSON mode and compares its audit to the gold completion. Use it
-to verify the harness and to get a lower-bound LLM number before spending
-Adaption credits.
+The model is asked to extract a structured Payslip, not to audit it. The
+rule engine audits the extraction. This is the same division of labour as
+the fine-tuned model, so the baseline is comparable.
 """
 
 from __future__ import annotations
@@ -11,9 +10,12 @@ from __future__ import annotations
 import json
 import urllib.request
 
-from ..eval.metrics import exact_total, finding_f1, rupee_mae
+from ..eval.metrics import exact_total, field_f1, finding_f1, rupee_mae
+from ..rules.audit import audit_payslip
+from ..schema import Payslip
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
+FIELDS = ["uan", "bank_account_masked", "basic", "da", "gross", "net", "overtime_hours"]
 
 
 def ollama_generate(prompt: str, model: str, timeout: int = 180) -> str:
@@ -22,7 +24,7 @@ def ollama_generate(prompt: str, model: str, timeout: int = 180) -> str:
         "prompt": prompt,
         "stream": False,
         "format": "json",
-        "options": {"temperature": 0, "num_predict": 512},
+        "options": {"temperature": 0, "num_predict": 768},
     }
     request = urllib.request.Request(
         OLLAMA_URL,
@@ -43,19 +45,22 @@ def extract_json(text: str) -> dict:
     return json.loads(text[start : end + 1])
 
 
-def evaluate_llm(records: list[dict], model: str, limit: int = 10) -> dict:
+def evaluate_llm(records: list[dict], model: str, limit: int = 5) -> dict:
     rows = records[:limit]
     pred_types: list[str] = []
     true_types: list[str] = []
     pred_totals: list[float] = []
     true_totals: list[float] = []
+    parsed_rows: list = []
+    gold_rows: list[dict] = []
     valid = 0
-    parse_ok = 0
+    shape_ok = 0
     clean_rows = 0
     clean_fp = 0
 
     for row in rows:
-        gold = json.loads(row["completion"])
+        gold = row["meta"]["gold_audit"]
+        gold_payslip = row["payslip"]
         true_types.extend(f["error_type"] for f in gold["findings"])
         true_totals.append(float(gold["total_underpayment"]))
         if gold.get("clean"):
@@ -63,24 +68,29 @@ def evaluate_llm(records: list[dict], model: str, limit: int = 10) -> dict:
 
         try:
             raw = ollama_generate(row["prompt"], model)
-            audit = extract_json(raw)
+            data = extract_json(raw)
             valid += 1
-            if isinstance(audit, dict) and "findings" in audit:
-                parse_ok += 1
-                pred_types.extend(f.get("error_type", "UNKNOWN") for f in audit["findings"])
-                pred_totals.append(float(audit.get("total_underpayment", 0)))
-                if gold.get("clean") and not audit.get("clean", False):
-                    clean_fp += 1
-            else:
-                pred_totals.append(0.0)
+            if all(key in data for key in ("employee", "earnings", "gross", "net")):
+                shape_ok += 1
+            extracted = Payslip.from_dict(data)
+            parsed_rows.append(extracted)
+            gold_rows.append(gold_payslip)
+            audit = audit_payslip(extracted)
+            pred_types.extend(f.error_type for f in audit.findings)
+            pred_totals.append(audit.total_underpayment)
+            if gold.get("clean") and not audit.clean:
+                clean_fp += 1
         except (ValueError, KeyError, TypeError, OSError):
             pred_totals.append(0.0)
+            parsed_rows.append(None)
+            gold_rows.append(gold_payslip)
 
     return {
         "model": model,
         "rows": len(rows),
         "json_valid_rate": round(valid / len(rows), 3) if rows else 0.0,
-        "audit_shape_rate": round(parse_ok / len(rows), 3) if rows else 0.0,
+        "payslip_shape_rate": round(shape_ok / len(rows), 3) if rows else 0.0,
+        "field_f1": round(field_f1(parsed_rows, gold_rows, FIELDS), 3),
         "finding_f1": round(finding_f1(pred_types, true_types), 3),
         "rupee_mae": round(rupee_mae(pred_totals, true_totals), 2),
         "exact_total": round(exact_total(pred_totals, true_totals), 3),

@@ -1,5 +1,6 @@
 """Synthetic payslip generation for PayHaq."""
 
+from .adversarial import render_adversarial
 from .errors import ERROR_TYPES, applicable_errors, inject_random_error
 from .generate import build_prompt, generate_dataset
 from .independent import render_independent
@@ -18,6 +19,7 @@ __all__ = [
     "inject_random_error",
     "random_profile",
     "recalculate",
+    "render_adversarial",
     "render_compact",
     "render_independent",
     "render_noisy",

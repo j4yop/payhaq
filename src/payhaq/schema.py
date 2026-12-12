@@ -145,6 +145,21 @@ class Audit:
         }
 
 
+def set_line_amount(
+    lines: list[Line],
+    needle: str,
+    amount: float,
+    kind: str = "deduction",
+) -> None:
+    """Set the first matching line's amount, or append a new line."""
+
+    for line in lines:
+        if needle in line.label.lower():
+            line.amount = round(float(amount), 2)
+            return
+    lines.append(Line(needle.title(), round(float(amount), 2), kind))
+
+
 def line_amount(lines: list[Line], *needles: str) -> float:
     """Return the first matching line amount, or 0.0.
 

@@ -8,7 +8,7 @@ from ..rules.esi import employee_esi, employer_esi
 from ..rules.overtime import ordinary_hourly_rate, overtime_pay
 from ..rules.pf import employee_pf, employer_pf
 from ..rules.pt import karnataka_pt
-from ..schema import Employee, Employer, Line, Payslip
+from ..schema import Employee, Employer, Line, Payslip, set_line_amount
 from .profiles import Profile
 
 
@@ -100,14 +100,6 @@ def recalculate(payslip: Payslip) -> Payslip:
     return payslip
 
 
-def _set_deduction(lines: list[Line], needle: str, amount: float) -> None:
-    for line in lines:
-        if needle in line.label.lower():
-            line.amount = round(float(amount), 2)
-            return
-    lines.append(Line(needle.title(), round(float(amount), 2), "deduction"))
-
-
 def refresh_esi_pt(payslip: Payslip) -> Payslip:
     """Keep ESI and PT consistent after a change to gross wages.
 
@@ -117,11 +109,12 @@ def refresh_esi_pt(payslip: Payslip) -> Payslip:
     """
 
     month = int(payslip.pay_month.split("-")[1])
-    _set_deduction(payslip.deductions, "esi", employee_esi(payslip.gross))
-    _set_deduction(
+    set_line_amount(payslip.deductions, "esi", employee_esi(payslip.gross), "deduction")
+    set_line_amount(
         payslip.deductions,
         "professional tax",
         karnataka_pt(payslip.gross, month),
+        "deduction",
     )
     for line in payslip.employer_contributions:
         if "esi" in line.label.lower():

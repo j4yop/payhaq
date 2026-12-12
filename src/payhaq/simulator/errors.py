@@ -13,7 +13,7 @@ import random
 from ..rules.overtime import overtime_pay
 from ..rules.pf import employee_pf
 from ..rules.pt import karnataka_pt
-from ..schema import Finding, Line, Payslip
+from ..schema import Finding, Line, Payslip, set_line_amount
 from .payroll import recalculate, refresh_esi_pt
 
 ERROR_TYPES = [
@@ -26,19 +26,11 @@ ERROR_TYPES = [
 ]
 
 
-def _set_line(lines: list[Line], label: str, amount: float, kind: str) -> None:
-    for line in lines:
-        if label.lower() in line.label.lower():
-            line.amount = round(float(amount), 2)
-            return
-    lines.append(Line(label, round(float(amount), 2), kind))
-
-
 def inject_pf_wrong_base(payslip: Payslip) -> tuple[Payslip, Finding]:
     p = copy.deepcopy(payslip)
     expected = employee_pf(p.basic, p.da)
     actual = round(p.gross * 0.12, 2)
-    _set_line(p.deductions, "Provident Fund", actual, "deduction")
+    set_line_amount(p.deductions, "provident fund", actual, "deduction")
     recalculate(p)
     return p, Finding(
         error_type="pf_wrong_base",
@@ -53,7 +45,7 @@ def inject_pf_wrong_base(payslip: Payslip) -> tuple[Payslip, Finding]:
 def inject_esi_wrongly_deducted(payslip: Payslip) -> tuple[Payslip, Finding]:
     p = copy.deepcopy(payslip)
     actual = float(math.ceil(p.gross * 0.0075))
-    _set_line(p.deductions, "ESI", actual, "deduction")
+    set_line_amount(p.deductions, "esi", actual, "deduction")
     recalculate(p)
     return p, Finding(
         error_type="esi_wrongly_deducted",
@@ -70,7 +62,7 @@ def inject_professional_tax_wrong(payslip: Payslip) -> tuple[Payslip, Finding]:
     month = int(p.pay_month.split("-")[1])
     expected = karnataka_pt(p.gross, month)
     actual = (expected + 100.0) if expected > 0 else 200.0
-    _set_line(p.deductions, "Professional Tax", actual, "deduction")
+    set_line_amount(p.deductions, "professional tax", actual, "deduction")
     recalculate(p)
     return p, Finding(
         error_type="professional_tax_wrong",
@@ -88,7 +80,7 @@ def inject_overtime_not_double(payslip: Payslip) -> tuple[Payslip, Finding]:
         p.overtime_hours = 10.0
     expected = overtime_pay(p.basic, p.da, p.days_in_month, p.overtime_hours, multiplier=2.0)
     actual = overtime_pay(p.basic, p.da, p.days_in_month, p.overtime_hours, multiplier=1.0)
-    _set_line(p.earnings, "Overtime", actual, "earning")
+    set_line_amount(p.earnings, "overtime", actual, "earning")
     recalculate(p)
     refresh_esi_pt(p)
     return p, Finding(

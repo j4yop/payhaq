@@ -15,6 +15,12 @@ lint:
 generate:
 	python scripts/generate_dataset.py --rows 2000 --out data/train.jsonl --clean-out data/clean.jsonl
 
+check-splits:
+	python scripts/check_splits.py data/train.jsonl data/dev.jsonl data/test_in.jsonl data/clean_control.jsonl data/test_out.jsonl
+
+validate:
+	python scripts/validate_dataset.py data/train.jsonl data/dev.jsonl data/test_in.jsonl data/test_out.jsonl data/clean_control.jsonl
+
 samples:
 	python scripts/make_samples.py
 

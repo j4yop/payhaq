@@ -1,4 +1,9 @@
-"""Validate a PayHaq JSONL dataset and print a coverage report."""
+"""Validate a PayHaq extraction JSONL dataset and print a coverage report.
+
+The model target (`completion`) is a structured Payslip. The audit is stored
+in `meta.gold_audit`. Validation replays the rule engine on the extraction
+and checks that it matches the stored audit.
+"""
 
 from __future__ import annotations
 
@@ -7,9 +12,12 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from payhaq.rules.audit import audit_payslip
+from payhaq.schema import Payslip
+
 REQUIRED_RECORD = {"id", "prompt", "completion", "meta", "payslip"}
 REQUIRED_AUDIT = {"findings", "total_underpayment", "clean", "summary"}
-REQUIRED_FINDING = {"error_type", "expected", "actual", "delta", "rule", "evidence"}
+REQUIRED_PAYSLIP = {"employee", "employer", "earnings", "deductions", "gross", "net", "basic", "da"}
 
 
 def validate(path: Path) -> dict:
@@ -19,6 +27,7 @@ def validate(path: Path) -> dict:
     error_types: Counter[str] = Counter()
     clean = 0
     total_owed: list[float] = []
+    replay_errors = 0
 
     for i, row in enumerate(rows):
         missing = REQUIRED_RECORD - set(row)
@@ -30,32 +39,42 @@ def validate(path: Path) -> dict:
         ids.add(row["id"])
 
         try:
-            audit = json.loads(row["completion"])
+            extraction = json.loads(row["completion"])
         except ValueError as exc:
             errors.append(f"row {i}: completion is not JSON: {exc}")
             continue
+        missing_payslip = REQUIRED_PAYSLIP - set(extraction)
+        if missing_payslip:
+            errors.append(f"row {i}: extraction missing {sorted(missing_payslip)}")
 
-        missing_audit = REQUIRED_AUDIT - set(audit)
+        gold = row["meta"].get("gold_audit", {})
+        missing_audit = REQUIRED_AUDIT - set(gold)
         if missing_audit:
-            errors.append(f"row {i}: audit missing {sorted(missing_audit)}")
-        if audit.get("clean"):
+            errors.append(f"row {i}: gold audit missing {sorted(missing_audit)}")
+            continue
+        if gold.get("clean"):
             clean += 1
-            if audit.get("findings"):
-                errors.append(f"row {i}: clean row has findings")
-            if audit.get("total_underpayment") != 0:
-                errors.append(f"row {i}: clean row has total != 0")
+            if gold.get("findings"):
+                errors.append(f"row {i}: clean gold audit has findings")
+            if gold.get("total_underpayment") != 0:
+                errors.append(f"row {i}: clean gold audit has total != 0")
         else:
-            if not audit.get("findings"):
-                errors.append(f"row {i}: non-clean row has no findings")
-            total_owed.append(float(audit.get("total_underpayment", 0)))
+            total_owed.append(float(gold.get("total_underpayment", 0)))
 
-        for finding in audit.get("findings", []):
-            missing_finding = REQUIRED_FINDING - set(finding)
-            if missing_finding:
-                errors.append(f"row {i}: finding missing {sorted(missing_finding)}")
+        for finding in gold.get("findings", []):
             error_types[finding.get("error_type", "UNKNOWN")] += 1
             if float(finding.get("delta", 0)) < 0:
                 errors.append(f"row {i}: negative delta {finding}")
+
+        # Replay the rule engine on the stored extraction and compare.
+        try:
+            replay = audit_payslip(Payslip.from_dict(row["payslip"]))
+            replay_types = {f.error_type for f in replay.findings}
+            gold_types = {f["error_type"] for f in gold.get("findings", [])}
+            if replay_types != gold_types:
+                replay_errors += 1
+        except (TypeError, ValueError, KeyError) as exc:
+            errors.append(f"row {i}: replay failed: {exc}")
 
         payslip = row["payslip"]
         if float(payslip.get("gross", 0)) <= 0:
@@ -65,19 +84,18 @@ def validate(path: Path) -> dict:
         if "PAYSLIP" not in row["prompt"]:
             errors.append(f"row {i}: prompt missing payslip body")
 
-    report = {
+    return {
         "path": str(path),
         "rows": len(rows),
         "clean": clean,
         "error": len(rows) - clean,
         "clean_rate": round(clean / len(rows), 3) if rows else 0,
         "error_types": dict(error_types),
-        "error_rows_with_zero_owed": sum(1 for x in total_owed if x == 0),
         "mean_owed_error_rows": round(sum(total_owed) / len(total_owed), 2) if total_owed else 0,
+        "label_replay_errors": replay_errors,
         "errors": errors[:20],
         "error_count": len(errors),
     }
-    return report
 
 
 def main() -> None:

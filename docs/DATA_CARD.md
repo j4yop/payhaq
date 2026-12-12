@@ -20,13 +20,13 @@ Each JSONL row:
 {
   "id": "payhaq-000001",
   "prompt": "You are PayHaq... PAYSLIP ... AUDIT JSON",
-  "completion": "{\"findings\": [...], \"total_underpayment\": 0, \"clean\": true, \"summary\": \"...\"}",
-  "meta": {"template": "standard", "clean": true, "error_types": [], "total_underpayment": 0, "low_wage": false},
+  "completion": "{\"employee\": {...}, \"employer\": {...}, \"earnings\": [...], \"deductions\": [...], \"gross\": 0, \"net\": 0, ...}",
+  "meta": {"template": "standard", "split": "train_std", "clean": true, "error_types": [], "total_underpayment": 0, "gold_audit": {...}},
   "payslip": {"employee": {...}, "employer": {...}, "earnings": [...], "deductions": [...], "gross": 0, "net": 0, ...}
 }
 ```
 
-The `payslip` field is the structured gold record; the `completion` is the audit JSON.
+The `completion` is the structured Payslip extraction target; `meta.gold_audit` is the audit; `payslip` is the gold structured record.
 
 ## 3. Splits
 
@@ -35,7 +35,7 @@ The `payslip` field is the structured gold record; the `completion` is the audit
 | Train | 2,000 | 1,400 standard + 300 independent + 300 noisy (`train` variant) |
 | Dev | 250 | Standard renderer; error analysis |
 | Test (in-generator) | 250 | Standard renderer |
-| Test (out-of-generator) | 30 | Noisy `test` variant: unseen labels, order, and amount formats |
+| Test (out-of-generator) | 30 | Adversarial layout from `simulator/adversarial.py`; never used in training |
 | Clean control | 200 | False-positive rate |
 | Hindi sample | deferred | Stage 5 via Adaption Expand |
 
@@ -44,20 +44,20 @@ The `payslip` field is the structured gold record; the `completion` is the audit
 | Metric | Value |
 |---|---:|
 | Train rows | 2,000 |
-| Train clean | 491 (24.5%) |
-| Train error rows | 1,509 |
-| PF wrong base | 272 |
-| Overtime not 2× | 237 |
-| Professional tax wrong | 253 |
-| ESI wrongly deducted | 222 |
-| Form V missing | 286 |
-| Unauthorised deduction | 239 |
-| Mean rupee owed (error rows) | ₹937.80 |
+| Train clean | 531 (26.6%) |
+| Train error rows | 1,469 |
+| PF wrong base | 215 |
+| Overtime not 2× | 252 |
+| Professional tax wrong | 270 |
+| ESI wrongly deducted | 233 |
+| Form V missing | 222 |
+| Unauthorised deduction | 277 |
+| Mean rupee owed (error rows) | ₹888.94 |
 | Validation errors | 0 |
 
 `form_v_missing_fields` is a compliance finding with a zero rupee delta; the mean rupee figure excludes it from the headline.
 
-**Out-of-generator note:** the noisy `test` variant is a different label vocabulary and amount format from the `train` variant, but it is still synthetic. It tests robustness, not real-world OCR. Replace it with real/redacted payslips before a production claim.
+**Out-of-generator note:** `test_out` uses a **separate adversarial renderer** (`simulator/adversarial.py`) with a totals-first layout, different labels, and a different amount format; it is never used in training. It is still synthetic, so it tests renderer generalization, not real-world OCR. Replace it with real/redacted payslips before a production claim.
 
 ## 4. Generation
 
@@ -65,7 +65,7 @@ The `payslip` field is the structured gold record; the `completion` is the audit
 2. **Payroll calculator:** PF, ESI, Karnataka PT, overtime, net pay.
 3. **Error injector:** 0–2 errors per payslip, exact labels and deltas.
 4. **Renderer:** standard and compact layouts; English (Hindi sample via Expand).
-5. **Audit engine:** produces the gold `completion`.
+5. **Audit engine:** produces `meta.gold_audit` for evaluation; the model's `completion` is the extraction, not the audit.
 
 ## 5. Labels
 

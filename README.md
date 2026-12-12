@@ -4,7 +4,7 @@
 
 PayHaq is an India-first payslip auditor. Upload an Indian payslip; PayHaq checks PF, ESI, professional tax, TDS, minimum wage, overtime, and missed tax breaks — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter.
 
-> **Status:** Stage 2–3 complete (12 Dec 2026). The rule engine, 2,000-row mixed dataset, independent/noisy holdout, and baseline harness are in place. The baseline is 100% on the clean template and **0% on the unseen noisy layout** — the real extraction task. Model training, the live demo, and the open release are next.
+> **Status:** Stage 2 complete; Stage 3 baseline complete (12 Dec 2026). The rule engine, 2,000-row mixed dataset, adversarial holdout, and baseline harness are in place. The regex baseline is 100% on the clean template and **0% on the adversarial layout** — the real extraction task. The local 0.5B is too weak; the **4B base + calculator** smoke test is the remaining Stage 3 gate. Model training, the live demo, and the open release are next.
 
 ---
 

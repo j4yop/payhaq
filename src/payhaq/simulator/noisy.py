@@ -56,6 +56,8 @@ def _fmt(amount: float, variant: str) -> str:
 
 
 def render_noisy(payslip: Payslip, variant: str = "train") -> str:
+    if variant not in {"train", "test"}:
+        raise ValueError(f"unknown noisy variant: {variant!r}")
     labels = TRAIN_LABELS if variant == "train" else TEST_LABELS
     seed = sum(ord(ch) for ch in payslip.employee.employee_id + payslip.pay_month)
     rng = random.Random(seed)

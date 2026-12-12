@@ -30,7 +30,8 @@
 | Schema | `src/payhaq/schema.py` | The contract: `Payslip`, `Line`, `Finding`, `Audit` |
 | Rule pack | `src/payhaq/rules/` | PF, ESI, PT, overtime, minimum wage, Form V, audit |
 | Simulator | `src/payhaq/simulator/` | Profiles, payroll calculator, error injector, renderer |
-| Eval | `src/payhaq/eval/` | F1, MAE, exact total, JSON validity, clean FP |
+| Eval | `src/payhaq/eval/` | F1, field F1, MAE, exact total, JSON validity, clean FP |
+| Baseline | `src/payhaq/baseline/` | Regex parser + local Ollama smoke harness for Stage 3 |
 | Demo | `src/payhaq/demo/` | Gradio UI, samples, letter |
 | Scripts | `scripts/` | Dataset, samples, AutoScientist, HF publishing |
 
