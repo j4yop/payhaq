@@ -93,7 +93,8 @@ def test_run_ui_order():
         "pf_error_payslip.json", "", "English"
     )
     assert "finding" in summary.lower()
-    assert total == "₹3,816.00"
+    assert "₹3,816.00" in total
+    assert "ph-total" in total
     assert "<table" in table
     assert "Tax-break leads" in tax
     assert "Dear HR" in letter

@@ -89,7 +89,7 @@ make demo
 # Permanent browser demo (no server): https://payhaq-web.vercel.app/app.html
 ```
 
-Public demo (permanent): **https://payhaq-web.vercel.app/app.html** — the Python rule engine runs locally in the browser via WebAssembly. Full Gradio demo (temporary share): https://47dd965d32b4f8b8f2.gradio.live.
+Public demo (permanent): **https://payhaq-web.vercel.app/app.html** — the Python rule engine runs locally in the browser via WebAssembly. Full Gradio demo (temporary share): https://f772bcff276ce0a826.gradio.live.
 
 The permanent browser demo covers the same deterministic audit and findings table. The full Gradio demo adds:
 

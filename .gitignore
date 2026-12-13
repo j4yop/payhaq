@@ -43,3 +43,8 @@ samples/*.txt
 .vscode/
 *.log
 *.tmp
+
+# Design tooling
+.taste-skill/
+web/.taste-skill/
+.impeccable/

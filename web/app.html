@@ -3,148 +3,205 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PayHaq — audit a payslip in your browser</title>
+    <title>PayHaq — Audit a payslip in your browser</title>
     <meta
       name="description"
-      content="Run the PayHaq payslip audit in your browser. PF, ESI, professional tax, overtime and Form V. No payslip leaves your device."
+      content="Run the PayHaq payslip audit in your browser. PF, ESI, professional tax, overtime and Form V, with the exact rupees owed. No payslip leaves your device."
     />
+    <meta name="theme-color" content="#f3eee3" />
+    <link rel="preload" href="./assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/atkinson-hyperlegible-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/atkinson-hyperlegible-700-latin.woff2" as="font" type="font/woff2" crossorigin />
     <style>
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: normal; font-weight: 400; font-display: swap;
+        src: url("./assets/fonts/instrument-serif-400-latin.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Atkinson Hyperlegible";
+        font-style: normal; font-weight: 400; font-display: swap;
+        src: url("./assets/fonts/atkinson-hyperlegible-400-latin.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Atkinson Hyperlegible";
+        font-style: normal; font-weight: 700; font-display: swap;
+        src: url("./assets/fonts/atkinson-hyperlegible-700-latin.woff2") format("woff2");
+      }
       :root {
-        --ink: #0b1220;
-        --panel: #131c2e;
-        --line: #23314b;
-        --text: #e7edf7;
-        --muted: #93a3bd;
-        --accent: #f97316;
-        --good: #34d399;
-        --bad: #f87171;
+        --paper: #e8ede4;
+        --raised: #f7f9f3;
+        --ink: #121814;
+        --ink-soft: #37423a;
+        --muted: #556157;
+        --rule: #c9d2c5;
+        --rule-strong: #aab7a8;
+        --accent: #ad3a12;
+        --accent-wash: #f3d8ca;
+        --good: #1c5a43;
+        --good-wash: #d9e8df;
+        --serif: "Instrument Serif", "Iowan Old Style", Palatino, Georgia, serif;
+        --sans: "Atkinson Hyperlegible", "Helvetica Neue", Arial, sans-serif;
       }
       * { box-sizing: border-box; }
       body {
-        margin: 0;
-        background:
-          radial-gradient(900px 500px at 80% -10%, rgba(249, 115, 22, 0.14), transparent 60%),
-          var(--ink);
-        color: var(--text);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        line-height: 1.55;
-        -webkit-font-smoothing: antialiased;
+        margin: 0; background: var(--paper); color: var(--ink);
+        font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
       }
-      .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
-      nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
-      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.4px; color: var(--text); text-decoration: none; }
-      .mark { width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, var(--accent), #fb923c 60%, #facc15); }
-      nav a.back { color: var(--muted); text-decoration: none; font-size: 14px; }
-      nav a.back:hover { color: var(--text); }
-      header { padding: 28px 0 18px; }
-      h1 { font-size: clamp(30px, 4.5vw, 46px); line-height: 1.08; letter-spacing: -1.5px; margin: 0; font-weight: 800; }
-      h1 span { color: var(--accent); }
-      .lede { color: var(--muted); max-width: 660px; margin: 12px 0 0; font-size: 16px; }
-      .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-      .badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; color: var(--muted); font-size: 12px; }
-      .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px rgba(52,211,153,.12); }
-      .layout { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; padding: 22px 0 40px; align-items: start; }
-      @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
-      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
-      label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 7px; letter-spacing: .3px; }
-      select, textarea, button { font: inherit; }
+      ::selection { background: var(--accent-wash); color: var(--ink); }
+      a { color: inherit; }
+      .wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+      @media (max-width: 640px) { .wrap { width: calc(100% - 32px); } }
+
+      .masthead { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+      .wordmark { display: inline-flex; align-items: baseline; gap: 9px; text-decoration: none; font-weight: 700; letter-spacing: -.02em; }
+      .seal { width: 21px; height: 21px; border: 1.5px solid var(--ink); display: inline-grid; place-items: center; font-family: var(--serif); font-size: 13px; transform: translateY(2px); }
+      .mast-links { display: flex; align-items: center; gap: 20px; font-size: 13px; }
+      .mast-links a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; padding: 5px 0; }
+      .mast-links a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+      .live { display: inline-flex; align-items: center; gap: 7px; color: var(--good); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+      .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+
+      header.hero { padding: 42px 0 30px; }
+      h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.9rem, 6vw, 4.7rem); line-height: .98; letter-spacing: -.035em; }
+      h1 em { font-style: normal; color: var(--accent); }
+      .lede { margin: 14px 0 0; max-width: 62ch; color: var(--ink-soft); font-size: 16px; }
+      .lede strong { color: var(--ink); font-weight: 600; }
+
+      .layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 22px; align-items: start; padding: 8px 0 42px; min-width: 0; }
+      @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+      .panel { background: var(--raised); border: 1px solid var(--rule-strong); box-shadow: 0 18px 42px rgba(18,24,20,.10); padding: 22px; min-width: 0; }
+      @media (max-width: 640px) { .panel { padding: 16px; } }
+      .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 16px; }
+      .panel-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 22px; letter-spacing: -.02em; }
+      .panel-head span { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+      label { display: block; font-size: 11px; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 7px; }
       select, textarea {
-        width: 100%; background: #0e1626; color: var(--text); border: 1px solid var(--line);
-        border-radius: 10px; padding: 10px 12px;
+        width: 100%; color: var(--ink); background: #fbfcf8; border: 1px solid var(--rule-strong);
+        border-radius: 1px; padding: 10px 11px; font: 14px/1.4 var(--sans);
       }
-      textarea { min-height: 260px; resize: vertical; line-height: 1.45; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
-      .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+      select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      textarea {
+        min-height: 250px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px; line-height: 1.5; margin-top: 14px;
+      }
+      .field { margin-top: 14px; }
+      .actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
       .btn {
-        appearance: none; border: 0; border-radius: 10px; padding: 11px 16px;
-        background: var(--accent); color: #1a0f04; font-weight: 700; cursor: pointer;
+        min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+        padding: 10px 16px; border: 1px solid var(--ink); border-radius: 1px;
+        background: var(--ink); color: var(--paper); font: 600 14px/1 var(--sans);
+        cursor: pointer; transition: transform .16s ease, background .16s ease, box-shadow .16s ease;
       }
-      .btn:disabled { opacity: .55; cursor: wait; }
-      .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 600; }
-      .hint { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
-      .status { font-size: 13px; color: var(--muted); margin: 10px 0 0; min-height: 20px; }
+      .btn:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(20,24,31,.14); }
+      .btn:active { transform: translateY(0); box-shadow: none; }
+      .btn:disabled { opacity: .5; cursor: wait; transform: none; box-shadow: none; }
+      .btn.ghost { background: transparent; color: var(--ink); }
+      .btn.ghost:hover { background: #fffdf8; }
+      .hint { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .status { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; min-height: 20px; color: var(--muted); font-size: 12.5px; }
       .status.ready { color: var(--good); }
-      .status.error { color: var(--bad); }
-      .summary { font-size: 14px; margin: 0 0 10px; }
-      .total { font-size: 34px; font-weight: 800; letter-spacing: -1.5px; margin: 6px 0 14px; }
-      .total small { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; display: block; margin-bottom: 2px; }
-      table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-      th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-      th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
-      td.num { white-space: nowrap; }
-      td.owed { font-weight: 700; white-space: nowrap; }
-      .empty { color: var(--muted); font-size: 13px; padding: 14px 0; }
-      .errorbox { border: 1px solid rgba(248,113,113,.4); background: rgba(248,113,113,.08); color: #fecaca; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 12px; display: none; }
-      .foot { border-top: 1px solid var(--line); padding: 22px 0 36px; color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-      .foot a { color: var(--muted); }
-      .foot a:hover { color: var(--text); }
-      .hidden { display: none; }
-      .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+      .status.error { color: #a02c2c; }
+      .spinner { width: 11px; height: 11px; border: 2px solid var(--rule); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
+
+      .result-empty { color: var(--muted); font-size: 13.5px; padding: 18px 0 8px; max-width: 42ch; }
+      .person { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; }
+      .total-label { color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+      .total { font-family: var(--serif); font-size: clamp(2.6rem, 5vw, 3.8rem); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin: 4px 0 12px; }
+      .summary { color: var(--ink-soft); font-size: 13.5px; margin: 0 0 14px; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      th, td { text-align: left; padding: 9px 7px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+      th { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; }
+      td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+      td.owed { white-space: nowrap; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+      td code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--ink); }
+      td .rule { color: var(--ink-soft); }
+      td .evidence { color: var(--muted); display: block; margin-top: 3px; }
+      .clean { color: var(--good); background: var(--good-wash); border: 1px solid #b9d2c2; padding: 10px 12px; font-size: 13px; margin: 12px 0 0; }
+      .errorbox { display: none; margin-top: 14px; border: 1px solid #d8a3a3; background: #f7e4e1; color: #7f2323; padding: 10px 12px; font-size: 12.5px; }
+      .hidden { display: none; }
+      .foot { border-top: 1px solid var(--rule); padding: 20px 0 32px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+      .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+      .foot a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+      @media (max-width: 760px) {
+        .table-wrap { overflow: visible; }
+        table, thead, tbody, tr, td { display: block; width: 100%; }
+        thead { display: none; }
+        tr { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+        td { border: 0; padding: 3px 0; white-space: normal; }
+        td::before {
+          content: attr(data-label); display: block; color: var(--muted);
+          font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 700;
+        }
+        td:first-child::before { display: none; }
+      }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <nav>
-        <a class="brand" href="./"><span class="mark" aria-hidden="true"></span> PayHaq</a>
-        <a class="back" href="./">← Project page</a>
-      </nav>
-
-      <header>
-        <h1>Audit a payslip <span>in your browser.</span></h1>
-        <p class="lede">
-          PF, ESI, professional tax, overtime, and Form V — computed by the same deterministic rule engine as the product.
-          <strong>No payslip leaves this page.</strong> The Python engine runs locally via WebAssembly.
-        </p>
-        <div class="badges">
-          <span class="badge"><span class="dot"></span> Runs client-side</span>
-          <span class="badge">Karnataka-first</span>
-          <span class="badge">Synthetic samples only</span>
-          <span class="badge">An audit, not legal advice</span>
+      <div class="masthead">
+        <a class="wordmark" href="./"><span class="seal">P</span> PayHaq</a>
+        <div class="mast-links">
+          <span class="live"><i></i> Runs locally</span>
+          <a href="./">Project page</a>
         </div>
+      </div>
+
+      <header class="hero">
+        <h1>Audit a payslip.<br /><em>Keep the rupees.</em></h1>
+        <p class="lede">
+          The same Python rule engine as the product, running in this tab. <strong>No payslip leaves your device.</strong>
+          Pick a synthetic sample or paste a payslip to see the finding ledger.
+        </p>
       </header>
 
       <main class="layout">
-        <section class="card">
+        <section class="panel" aria-label="Payslip input">
+          <div class="panel-head"><h2>Payslip</h2><span>Input</span></div>
           <label for="sample">Sample payslip</label>
           <select id="sample">
             <option value="pf_error_payslip.json">PF error — ₹3,816 owed</option>
-            <option value="overtime_error_payslip.json">Overtime not doubled</option>
+            <option value="overtime_error_payslip.json">Overtime not doubled — ₹1,100 owed</option>
             <option value="clean_payslip.json">Clean payslip — no finding</option>
           </select>
-
-          <div style="margin-top:14px">
+          <div class="field">
             <label for="text">Payslip text</label>
             <textarea id="text" spellcheck="false" placeholder="Paste a standard or independent payslip text here…"></textarea>
           </div>
-
-          <div class="row">
+          <div class="actions">
             <button class="btn" id="audit" disabled>Audit payslip</button>
             <button class="btn ghost" id="reset">Load sample</button>
           </div>
-          <p class="hint">The parser reads the text, then the rule engine computes expected vs actual and the rupee delta.</p>
+          <p class="hint">The parser reads the text, then the rule engine recomputes each statutory line. No numbers are hardcoded to a sample.</p>
           <p class="status" id="status"><span class="spinner"></span>Loading Python runtime…</p>
         </section>
 
-        <section class="card" id="result" aria-live="polite">
-          <div id="result-empty" class="empty">Audit a sample to see the findings.</div>
+        <section class="panel" id="result" aria-live="polite" aria-label="Audit result">
+          <div class="panel-head"><h2>Finding ledger</h2><span>Output</span></div>
+          <div id="result-empty" class="result-empty">Audit a sample to see the findings, the rule, and the rupee delta.</div>
           <div id="result-body" class="hidden">
-            <p class="summary" id="person"></p>
-            <div class="total"><small>Total owed</small><span id="total">₹0.00</span></div>
+            <p class="person" id="person"></p>
+            <div class="total-label">Total owed</div>
+            <div class="total" id="total">₹0.00</div>
             <p class="summary" id="summary"></p>
-            <table>
-              <thead>
-                <tr><th>Finding</th><th>Expected</th><th>Actual</th><th>Owed</th><th>Rule / evidence</th></tr>
-              </thead>
-              <tbody id="rows"></tbody>
-            </table>
-            <p id="clean" class="empty hidden">No findings. This payslip matches the checked rules.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Finding</th><th>Expected</th><th>Actual</th><th>Owed</th><th>Rule / evidence</th></tr></thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <p id="clean" class="clean hidden">No findings. This payslip matches the checked rules.</p>
           </div>
           <div class="errorbox" id="error"></div>
         </section>
       </main>
 
       <footer class="foot">
-        <span>PayHaq v0.1.0 · the tuned Qwen3.5-4B adapter is in the release · synthetic samples only</span>
+        <span>PayHaq v0.1.0 · synthetic samples only · an audit, not legal advice</span>
         <span>
           <a href="https://github.com/j4yop/payhaq">GitHub</a> ·
           <a href="https://huggingface.co/j4yop/payhaq-audit-4b">Model</a> ·
@@ -153,7 +210,7 @@
       </footer>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/pyodide/v0.28.0/full/pyodide.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.0/full/pyodide.js"></script>
     <script>
       const PY = `
 import json
@@ -228,11 +285,11 @@ def render_sample(raw):
         for (const f of data.findings) {
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td><code>${esc(f.error_type)}</code></td>
-            <td class="num">${inr.format(f.expected)}</td>
-            <td class="num">${inr.format(f.actual)}</td>
-            <td class="owed">${inr.format(f.delta)}</td>
-            <td><strong>${esc(f.rule)}</strong><br><span style="color:var(--muted)">${esc(f.evidence)}</span></td>`;
+            <td data-label="Finding"><code>${esc(f.error_type)}</code></td>
+            <td class="num" data-label="Expected">${inr.format(f.expected)}</td>
+            <td class="num" data-label="Actual">${inr.format(f.actual)}</td>
+            <td class="owed" data-label="Owed">${inr.format(f.delta)}</td>
+            <td data-label="Rule / evidence"><strong>${esc(f.rule)}</strong><br><span style="color:var(--muted)">${esc(f.evidence)}</span></td>`;
           rows.appendChild(tr);
         }
       }

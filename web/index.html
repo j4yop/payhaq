@@ -1,197 +1,520 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="sharp" data-buttons="solid">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PayHaq — Your payslip owes you.</title>
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
     <meta
       name="description"
-      content="India-first payslip auditor. PF, ESI, professional tax, overtime and Form V, with the exact rupees owed and the rule that applies."
+      content="PayHaq audits PF, ESI, professional tax, overtime, and Form V on an Indian payslip, and returns the exact rupees owed with the rule and an ask-HR letter."
     />
     <meta property="og:title" content="PayHaq — Your payslip owes you." />
     <meta
       property="og:description"
-      content="Paste an Indian payslip. Get the exact rupees owed, the rule, an ask-HR letter, and an evidence pack."
+      content="Paste an Indian payslip. Get the exact rupees owed, the rule, and a letter to HR. Runs in your browser."
     />
+    <meta name="theme-color" content="#f3eee3" />
+    <link rel="preload" href="./assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/atkinson-hyperlegible-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/atkinson-hyperlegible-700-latin.woff2" as="font" type="font/woff2" crossorigin />
     <style>
-      :root {
-        --ink: #0b1220;
-        --panel: #131c2e;
-        --line: #23314b;
-        --text: #e7edf7;
-        --muted: #93a3bd;
-        --accent: #f97316;
-        --good: #34d399;
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("./assets/fonts/instrument-serif-400-latin.woff2") format("woff2");
       }
+      @font-face {
+        font-family: "Atkinson Hyperlegible";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("./assets/fonts/atkinson-hyperlegible-400-latin.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Atkinson Hyperlegible";
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url("./assets/fonts/atkinson-hyperlegible-700-latin.woff2") format("woff2");
+      }
+
+      :root {
+        --paper: #e8ede4;
+        --paper-raised: #f7f9f3;
+        --ink: #121814;
+        --ink-soft: #37423a;
+        --muted: #556157;
+        --rule: #c9d2c5;
+        --rule-strong: #aab7a8;
+        --accent: #ad3a12;
+        --accent-bright: #e05a2b;
+        --accent-wash: #f3d8ca;
+        --good: #1c5a43;
+        --good-wash: #d9e8df;
+        --serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+        --sans: "Atkinson Hyperlegible", "Helvetica Neue", Arial, sans-serif;
+        --measure: 66ch;
+        --page: 1180px;
+      }
+
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
       body {
         margin: 0;
-        background:
-          radial-gradient(900px 500px at 80% -10%, rgba(249, 115, 22, 0.14), transparent 60%),
-          var(--ink);
-        color: var(--text);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
         line-height: 1.55;
         -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
       }
-      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-      nav {
+      ::selection { background: var(--accent-wash); color: var(--ink); }
+      a { color: inherit; }
+      .skip {
+        position: absolute; left: 16px; top: -80px; z-index: 100;
+        background: var(--ink); color: var(--paper); padding: 12px 16px;
+        border-radius: 2px; text-decoration: none;
+      }
+      .skip:focus { top: 16px; }
+
+      .wrap { width: min(var(--page), calc(100% - 48px)); margin: 0 auto; }
+      @media (max-width: 640px) { .wrap { width: calc(100% - 32px); } }
+
+      /* Masthead */
+      .masthead {
         display: flex; align-items: center; justify-content: space-between;
-        padding: 22px 0;
+        padding: 22px 0; border-bottom: 1px solid var(--rule);
       }
-      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
-      .mark {
-        width: 26px; height: 26px; border-radius: 7px;
-        background: linear-gradient(135deg, var(--accent), #fb923c 60%, #facc15);
+      .wordmark {
+        display: inline-flex; align-items: baseline; gap: 10px;
+        text-decoration: none; font-weight: 700; letter-spacing: -0.02em; font-size: 19px;
+        align-items: center; min-height: 44px;
       }
-      nav a { color: var(--muted); text-decoration: none; font-size: 14px; margin-left: 22px; }
-      nav a:hover { color: var(--text); }
-      header { padding: 64px 0 40px; }
-      .eyebrow {
-        display: inline-flex; align-items: center; gap: 8px;
-        color: var(--accent); font-weight: 650; font-size: 13px;
-        letter-spacing: 2.5px; text-transform: uppercase;
+      .wordmark .seal {
+        width: 22px; height: 22px; border: 1.5px solid var(--ink); border-radius: 2px;
+        display: inline-grid; place-items: center; font-family: var(--serif); font-size: 14px;
+        transform: translateY(2px);
       }
-      .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12); }
+      .nav { display: flex; align-items: center; gap: 26px; }
+      .nav a {
+        text-decoration: none; color: var(--ink-soft); font-size: 14px; font-weight: 500;
+        padding: 6px 0; border-bottom: 1px solid transparent;
+        transition: color .18s ease, border-color .18s ease;
+      }
+      .nav a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+      .nav .nav-cta {
+        border: 1px solid var(--ink); border-bottom-color: var(--ink);
+        padding: 9px 14px; color: var(--ink); background: transparent; min-height: 44px; display: inline-flex; align-items: center;
+        transition: background .18s ease, color .18s ease, transform .18s ease;
+      }
+      .nav .nav-cta:hover { background: var(--ink); color: var(--paper); }
+      .nav .nav-cta:active { transform: translateY(1px); }
+      @media (max-width: 760px) { .nav a:not(.nav-cta) { display: none; } }
+
+      /* Hero */
+      .hero {
+        min-height: calc(100svh - 81px); display: flex; align-items: center;
+        padding: 54px 0;
+      }
+      .hero > .wrap { width: min(var(--page), calc(100% - 48px)); }
+      @media (max-width: 640px) { .hero > .wrap { width: calc(100% - 32px); } }
+      .hero-grid {
+        display: grid; grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+        gap: 64px; align-items: center;
+      }
+      @media (max-width: 980px) {
+        .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+        .hero { padding: 48px 0 56px; min-height: auto; display: block; }
+      }
+      h1, h2, h3 { margin: 0; font-weight: 400; }
+      h1, h2 { text-wrap: balance; }
       h1 {
-        font-size: clamp(42px, 7vw, 76px); line-height: 1.02; letter-spacing: -3px;
-        margin: 18px 0 0; font-weight: 820;
+        font-family: var(--serif); font-size: clamp(3.6rem, 8.2vw, 6rem);
+        line-height: 0.94; letter-spacing: -0.035em; max-width: 8.6ch;
       }
-      h1 span { color: var(--accent); }
-      .lede { color: var(--muted); font-size: clamp(17px, 2vw, 21px); max-width: 640px; margin: 20px 0 0; }
-      .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+      h1 em { font-style: normal; color: var(--accent); }
+      .hero-lede {
+        text-wrap: pretty;
+        margin: 26px 0 0; max-width: 46ch; color: var(--ink-soft);
+        font-size: clamp(1.02rem, 1.4vw, 1.16rem); line-height: 1.55;
+      }
+      .hero-lede strong { color: var(--ink); font-weight: 600; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
       .btn {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 13px 22px; border-radius: 12px; text-decoration: none;
-        font-weight: 650; font-size: 15px; border: 1px solid transparent;
-        transition: transform .15s ease, background .15s ease;
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        min-height: 48px; padding: 12px 19px; border-radius: 2px;
+        font: 600 15px/1 var(--sans); text-decoration: none; border: 1px solid var(--ink);
+        transition: transform .16s ease, background .16s ease, color .16s ease, box-shadow .16s ease;
       }
-      .btn:hover { transform: translateY(-1px); }
-      .primary { background: var(--accent); color: #1a0f04; }
-      .ghost { border-color: var(--line); color: var(--text); background: rgba(255,255,255,0.02); }
-      .ghost:hover { background: rgba(255,255,255,0.06); }
-      .shot {
-        margin: 44px 0 0; border: 1px solid var(--line); border-radius: 18px;
-        overflow: hidden; background: var(--panel);
-        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(20, 24, 31, .12); }
+      .btn:active { transform: translateY(0); box-shadow: none; }
+      .btn-primary { background: var(--ink); color: var(--paper); }
+      .btn-primary:hover { background: #252b35; }
+      .btn-secondary { background: transparent; color: var(--ink); }
+      .btn-secondary:hover { background: var(--paper-raised); }
+      .hero-note {
+        margin: 18px 0 0; color: var(--muted); font-size: 13px;
+        display: flex; align-items: center; gap: 8px;
       }
-      .shot img { display: block; width: 100%; height: auto; }
-      .shot-cap { display: flex; justify-content: space-between; gap: 16px; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-      .shot-cap b { color: var(--text); font-weight: 600; }
-      section { padding: 64px 0 0; }
-      h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -1px; margin: 0 0 12px; }
-      .sub { color: var(--muted); margin: 0 0 28px; max-width: 640px; }
-      .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
-      .card h3 { margin: 0 0 6px; font-size: 16px; }
-      .card p { margin: 0; color: var(--muted); font-size: 14px; }
-      .num { color: var(--accent); font-weight: 800; font-size: 13px; letter-spacing: 1px; }
-      .stats { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-      .stat { border-left: 2px solid var(--accent); padding: 4px 0 4px 16px; }
-      .stat b { display: block; font-size: 26px; letter-spacing: -1px; }
-      .stat span { color: var(--muted); font-size: 13px; }
-      .note { margin: 24px 0 0; color: var(--muted); font-size: 13px; max-width: 720px; }
-      footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
-      footer a { color: var(--muted); }
-      footer a:hover { color: var(--text); }
-      @media (max-width: 560px) {
-        nav a:not(.keep) { display: none; }
-        header { padding-top: 36px; }
+      .hero-note .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+
+      /* The audit artifact */
+      .ledger {
+        background: var(--paper-raised);
+        border: 1px solid var(--rule-strong);
+        box-shadow: 0 22px 50px rgba(18, 24, 20, .12), 0 2px 0 rgba(18, 24, 20, .04);
+        padding: 26px 28px 24px;
+        position: relative;
       }
+      .ledger::before {
+        content: ""; position: absolute; inset: 8px;
+        border: 1px solid var(--rule); pointer-events: none;
+      }
+      .ledger-head {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+        border-bottom: 1px solid var(--rule-strong); padding-bottom: 12px;
+      }
+      .ledger-kicker {
+        font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+        color: var(--muted); font-weight: 600;
+      }
+      .ledger-title { font-family: var(--serif); font-size: 22px; letter-spacing: -0.02em; }
+      .ledger-meta { font-size: 12px; color: var(--muted); text-align: right; line-height: 1.5; }
+      .ledger-rows { margin: 16px 0 0; border-collapse: collapse; width: 100%; font-size: 13.5px; }
+      .ledger-rows th, .ledger-rows td { padding: 8px 0; border-bottom: 1px solid var(--rule); }
+      .ledger-rows th { text-align: left; font-weight: 500; color: var(--ink-soft); }
+      .ledger-rows td { text-align: right; font-variant-numeric: tabular-nums; }
+      .ledger-rows tr:last-child th, .ledger-rows tr:last-child td { border-bottom: 0; }
+      .ledger-rows .flag th, .ledger-rows .flag td { color: var(--accent); font-weight: 600; }
+      .ledger-rows .muted td, .ledger-rows .muted th { color: var(--muted); }
+      .ledger-total {
+        display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+        margin: 18px 0 0; padding-top: 14px; border-top: 2px solid var(--ink);
+      }
+      .ledger-total .label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+      .ledger-total .amount {
+        font-family: var(--serif); font-size: clamp(2.4rem, 4.2vw, 3.35rem);
+        line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+      }
+      .ledger-total .amount small { font-family: var(--sans); font-size: 12px; letter-spacing: 0; color: var(--muted); }
+      .stamp {
+        margin-top: 16px; display: inline-flex; align-items: center; gap: 8px;
+        border: 1.5px solid var(--accent); color: var(--accent);
+        padding: 7px 10px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+        font-weight: 700; transform: rotate(-1.2deg);
+        animation: stamp-in .55s cubic-bezier(.2,.8,.2,1) .75s both;
+      }
+      .stamp .mark { width: 6px; height: 6px; background: var(--accent); }
+      .rule-line { margin: 16px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); max-width: 46ch; }
+      @keyframes stamp-in {
+        from { opacity: 0; transform: rotate(-1.2deg) scale(1.08); }
+        to { opacity: 1; transform: rotate(-1.2deg) scale(1); }
+      }
+      @keyframes enter {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .hero-copy { animation: enter .7s cubic-bezier(.2,.8,.2,1) both; }
+      .ledger { animation: enter .8s cubic-bezier(.2,.8,.2,1) .15s both; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      }
+
+      /* Sections */
+      section { border-top: 1px solid var(--rule); }
+      .section-pad { padding: 86px 0; }
+      @media (max-width: 760px) { .section-pad { padding: 58px 0; } }
+      h2 {
+        font-family: var(--serif); font-size: clamp(2.3rem, 4.6vw, 3.55rem);
+        line-height: 1.02; letter-spacing: -0.035em; max-width: 15ch;
+      }
+      .section-lede { margin: 16px 0 0; color: var(--ink-soft); max-width: 52ch; font-size: 16px; text-wrap: pretty; }
+      .split { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+      @media (max-width: 900px) { .split { grid-template-columns: 1fr; gap: 34px; } }
+
+      /* Checks table */
+      .checks { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+      .checks caption {
+        text-align: left; color: var(--muted); font-size: 12px; letter-spacing: .14em;
+        text-transform: uppercase; padding-bottom: 10px; font-weight: 700;
+      }
+      .checks th, .checks td { text-align: left; padding: 15px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+      .checks th { font-weight: 600; width: 25%; }
+      .checks td { color: var(--ink-soft); text-wrap: pretty; }
+      .checks td.amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+      .checks tr:hover th, .checks tr:hover td { background: rgba(255,255,255,.35); }
+      .checks .small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; margin-top: 3px; }
+      .fine { margin: 16px 0 0; color: var(--muted); font-size: 12.5px; max-width: 54ch; }
+
+      /* Flow */
+      .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 34px; border-top: 1px solid var(--rule-strong); }
+      .flow-step { padding: 22px 26px 0 0; }
+      .flow-step + .flow-step { border-left: 1px solid var(--rule); padding-left: 26px; }
+      .flow-step .verb { font-family: var(--serif); font-size: 30px; letter-spacing: -0.02em; }
+      .flow-step p { margin: 8px 0 0; color: var(--ink-soft); font-size: 14px; max-width: 30ch; }
+      @media (max-width: 760px) {
+        .flow { grid-template-columns: 1fr; border-top: 0; }
+        .flow-step { padding: 18px 0; border-top: 1px solid var(--rule); }
+        .flow-step + .flow-step { border-left: 0; padding-left: 0; }
+      }
+
+      /* Evidence ledger */
+      .evidence { margin-top: 30px; border-top: 2px solid var(--ink); }
+      .evidence-row {
+        display: grid; grid-template-columns: 1.5fr repeat(4, .7fr); gap: 12px;
+        padding: 13px 0; border-bottom: 1px solid var(--rule); align-items: baseline;
+        font-size: 13.5px;
+      }
+      .evidence-row.head {
+        color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+        font-weight: 600; border-bottom: 1px solid var(--rule-strong);
+      }
+      .evidence-row b { font-weight: 600; }
+      .evidence-row span:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+      .evidence-row .big { font-family: var(--serif); font-size: 21px; letter-spacing: -0.02em; }
+      .evidence-note { margin: 18px 0 0; color: var(--muted); font-size: 13px; text-wrap: pretty; max-width: 62ch; }
+      .evidence-note a { color: var(--accent); text-underline-offset: 3px; }
+      @media (max-width: 760px) {
+        .evidence-row { grid-template-columns: 1.4fr repeat(2, .7fr); font-size: 12.5px; }
+        .evidence-row > *:nth-child(n+4) { display: none; }
+      }
+
+      /* CTA band */
+      .band { background: var(--ink); color: var(--paper); border-top: 0; }
+      .band .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; padding: 78px 0; }
+      .band h2 { color: var(--paper); max-width: 12ch; }
+      .band p { color: #c8ccd4; max-width: 44ch; margin: 16px 0 0; text-wrap: pretty; }
+      .band .btn { border-color: var(--paper); }
+      .band .btn-primary { background: var(--paper); color: var(--ink); }
+      .band .btn-primary:hover { background: #fff; }
+      .band .btn-secondary { color: var(--paper); }
+      .band .btn-secondary:hover { background: rgba(255,255,255,.08); }
+      .band .shot {
+        border: 1px solid #3a414d; background: #1d232d; padding: 8px;
+        box-shadow: 0 20px 50px rgba(0,0,0,.35);
+      }
+      .band .shot img { display: block; width: 100%; height: auto; }
+      @media (max-width: 900px) { .band .wrap { grid-template-columns: 1fr; gap: 36px; padding: 56px 0; } }
+
+      /* Footer */
+      footer { background: var(--paper); border-top: 1px solid var(--rule); padding: 28px 0 38px; }
+      .footer-grid { display: flex; justify-content: space-between; gap: 28px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+      .footer-links a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+      @media (max-width: 760px) {
+        .footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+        .footer-grid .wordmark { min-height: 44px; }
+      }
+      .footer-links a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+      .footer-note { margin-top: 18px; max-width: 78ch; line-height: 1.6; text-wrap: pretty; }
+      .footer-note em { color: var(--ink-soft); font-style: normal; }
+
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <nav>
-        <div class="brand"><span class="mark" aria-hidden="true"></span> PayHaq</div>
-        <div>
-          <a href="#how">How it works</a>
-          <a href="#results">Results</a>
-          <a class="keep" href="https://github.com/j4yop/payhaq">GitHub</a>
-        </div>
-      </nav>
+    <a class="skip" href="#main">Skip to content</a>
 
-      <header>
-        <div class="eyebrow"><span class="dot"></span> India-first · Karnataka · English + हिंदी</div>
-        <h1>Your payslip <span>owes you.</span></h1>
-        <p class="lede">
-          Paste an Indian payslip. PayHaq checks PF, ESI, professional tax, overtime, and Form V,
-          then returns the exact rupees owed, the rule that applies, an ask-HR letter, and an evidence pack.
-        </p>
-        <div class="cta">
-          <a class="btn primary" href="./app.html">Audit a payslip in your browser →</a>
-          <a class="btn ghost" href="https://47dd965d32b4f8b8f2.gradio.live">Full Gradio demo</a>
-          <a class="btn ghost" href="https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4">Watch the 35s demo</a>
-        </div>
-        <p class="note" style="margin-top:14px">
-          The browser demo runs the same Python rule engine locally via WebAssembly — no server, no upload.
-          The full Gradio app adds the Hindi summary, evidence pack, and tuned-model toggle.
-        </p>
+    <header class="wrap">
+      <div class="masthead">
+        <a class="wordmark" href="./"><span class="seal">P</span> PayHaq</a>
+        <nav class="nav" aria-label="Main">
+          <a href="#checks">What it checks</a>
+          <a href="#evidence">Evidence</a>
+          <a href="./app.html#how">How it works</a>
+          <a class="nav-cta" href="./app.html">Audit a payslip</a>
+        </nav>
+      </div>
+    </header>
 
-        <figure class="shot">
-          <img
-            src="./demo.png"
-            alt="PayHaq auditing a payslip: PF was ₹6,816 but the lawful cap is ₹3,000, so ₹3,816 is owed."
-          />
-          <figcaption class="shot-cap">
-            <span><b>Real output.</b> PF charged on the wrong base.</span>
-            <span>₹3,816.00 owed · Code on Social Security, 2020</span>
-          </figcaption>
-        </figure>
-      </header>
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <h1>Your payslip <em>owes you.</em></h1>
+            <p class="hero-lede">
+              PayHaq reads an Indian payslip and audits PF, ESI, professional tax, overtime, and
+              Form V. You get the <strong>exact rupees owed</strong>, the rule, and a letter to HR.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="./app.html">Audit a payslip <span aria-hidden="true">→</span></a>
+              <a class="btn btn-secondary" href="#checks">See what it checks</a>
+            </div>
+            <p class="hero-note"><span class="dot" aria-hidden="true"></span> Runs in your browser. No payslip leaves the page.</p>
+          </div>
+
+          <div class="ledger" data-visual="ledger" aria-label="Worked example: PF was charged on the wrong base, ₹3,816 is owed">
+            <div class="ledger-head">
+              <div>
+                <div class="ledger-kicker">Worked example</div>
+                <div class="ledger-title">Pay statement · Nov 2026</div>
+              </div>
+              <div class="ledger-meta">Karnataka<br />Synthetic payslip</div>
+            </div>
+            <table class="ledger-rows">
+              <tr><th>Basic + DA</th><td>₹33,000.00</td></tr>
+              <tr><th>Gross earnings</th><td>₹50,000.00</td></tr>
+              <tr class="flag"><th>PF deducted</th><td>₹6,816.00</td></tr>
+              <tr class="muted"><th>Lawful PF (12% of capped base)</th><td>₹3,000.00</td></tr>
+            </table>
+            <div class="ledger-total">
+              <div>
+                <div class="label">Owed to the employee</div>
+                <div class="amount" data-total="3816">₹3,816.00</div>
+              </div>
+            </div>
+            <div class="stamp"><span class="mark" aria-hidden="true"></span> Audit finding · PF wrong base</div>
+            <p class="rule-line">Code on Social Security, 2020 · EPF Scheme · ceiling ₹25,000 (17 Sep 2026).</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="checks">
+        <div class="wrap section-pad split">
+          <div>
+            <h2>Six statutory checks</h2>
+            <p class="section-lede">
+              The rule engine recomputes each statutory line from the payslip. A finding is only
+              reported when the arithmetic and the rule agree.
+            </p>
+            <p class="fine">
+              Minimum wage is an optional illustrative check, off by default because a payslip may
+              not carry zone or skill category.
+            </p>
+          </div>
+          <table class="checks" data-visual="checks">
+            <caption>What the audit covers</caption>
+            <tbody>
+              <tr><th>PF base and ceiling</th><td>12% of basic + DA, capped at ₹25,000 unless both sides opted higher.<span class="small">Finds PF charged on gross or above the ceiling.</span></td><td class="amount">₹3,816.00</td></tr>
+              <tr><th>ESI applicability</th><td>Employee ESI only where gross is within the ceiling; flags deductions above it.<span class="small">Catches ESI taken from higher-paid employees.</span></td><td class="amount">varies</td></tr>
+              <tr><th>Karnataka PT</th><td>The state slab for the month and gross, with the February adjustment.<span class="small">Flags the wrong slab or a missed month.</span></td><td class="amount">₹200.00</td></tr>
+              <tr><th>Overtime at 2×</th><td>Twice the ordinary hourly rate, derived from basic + DA over paid days.<span class="small">Finds overtime paid at 1× or not at all.</span></td><td class="amount">₹1,100.00</td></tr>
+              <tr><th>Unauthorised deductions</th><td>A narrow allow-list for fines, tools, deposits, and uniforms.<span class="small">Flags deductions the law does not permit.</span></td><td class="amount">varies</td></tr>
+              <tr><th>Form V fields</th><td>The wage-slip fields the employee needs to verify their pay.<span class="small">A compliance finding with a zero rupee delta.</span></td><td class="amount">₹0.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section id="how">
-        <h2>One payslip in. A defensible audit out.</h2>
-        <p class="sub">
-          The model extracts the structured payslip. A deterministic rule engine does the arithmetic
-          and cites the statute. Nothing is hardcoded to a sample.
-        </p>
-        <div class="grid">
-          <div class="card">
-            <div class="num">01</div>
-            <h3>Read</h3>
-            <p>A Qwen3.5-4B LoRA adapter extracts every line from standard, compact, independent, or adversarial layouts.</p>
-          </div>
-          <div class="card">
-            <div class="num">02</div>
-            <h3>Audit</h3>
-            <p>PF ceiling and base, ESI applicability, Karnataka PT, overtime at 2×, Form V fields.</p>
-          </div>
-          <div class="card">
-            <div class="num">03</div>
-            <h3>Act</h3>
-            <p>Exact rupee delta per finding, rule citation, ask-HR letter, and a downloadable evidence pack.</p>
+        <div class="wrap section-pad">
+          <h2>The model reads. The ledger decides.</h2>
+          <p class="section-lede">
+            PayHaq separates extraction from arithmetic. The adapter turns a messy payslip into a
+            structured record; the rule engine does the rest.
+          </p>
+          <div class="flow" data-visual="flow">
+            <div class="flow-step">
+              <div class="verb">Read</div>
+              <p>A Qwen3.5-4B LoRA adapter extracts every line from standard, compact, independent, and adversarial layouts.</p>
+            </div>
+            <div class="flow-step">
+              <div class="verb">Audit</div>
+              <p>PF, ESI, PT, overtime, and Form V are recomputed from the structured record, not from the model's prose.</p>
+            </div>
+            <div class="flow-step">
+              <div class="verb">Act</div>
+              <p>Each finding carries the expected amount, the actual amount, the rupee delta, and the rule. Then the letter.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="results">
-        <h2>Measured, not claimed.</h2>
-        <p class="sub">30-row adversarial out-of-generator set, 30/30 valid JSON, local Apple Silicon eval.</p>
-        <div class="stats">
-          <div class="stat"><b>0.952</b><span>Finding F1</span></div>
-          <div class="stat"><b>0.988</b><span>Numeric-field F1</span></div>
-          <div class="stat"><b>0.933</b><span>Exact total match</span></div>
-          <div class="stat"><b>0.00</b><span>False positives on clean payslips</span></div>
+      <section id="evidence">
+        <div class="wrap section-pad">
+          <h2>Unseen payslips.</h2>
+          <p class="section-lede">
+            The out-of-generator set uses a different renderer: totals-first, different labels, a
+            different amount format. These are the numbers from the local rule-engine eval.
+          </p>
+          <div class="evidence" data-visual="evidence" role="table" aria-label="Evaluation results">
+            <div class="evidence-row head" role="row">
+              <span role="columnheader">Split</span><span role="columnheader">Finding F1</span><span role="columnheader">MAE</span><span role="columnheader">Exact total</span><span role="columnheader">Clean FP</span>
+            </div>
+            <div class="evidence-row" role="row">
+              <b role="cell">Adversarial · 30 rows</b><span class="big" role="cell">0.952</span><span role="cell">₹3.56</span><span role="cell">0.933</span><span role="cell">0.00</span>
+            </div>
+            <div class="evidence-row" role="row">
+              <b role="cell">In-generator · 35 rows</b><span role="cell">1.00</span><span role="cell">₹0</span><span role="cell">1.00</span><span role="cell">0.00</span>
+            </div>
+            <div class="evidence-row" role="row">
+              <b role="cell">Clean control · 34 rows</b><span role="cell">n/a</span><span role="cell">₹0</span><span role="cell">1.00</span><span role="cell">0.00</span>
+            </div>
+          </div>
+          <p class="evidence-note">
+            30/30 valid JSON on the adversarial set. Numeric-field F1 0.988. The platform's 100–0
+            binary judge chart is reported in the <a href="https://huggingface.co/j4yop/payhaq-audit-4b">model card</a>;
+            it is not the task metric.
+          </p>
         </div>
-        <p class="note">
-          The 4B proxy scored 0.00 finding F1 and 1.00 clean false positives on the same set.
-          The platform's binary judge chart (100–0) is reported in the model card but is not the task metric.
-          PayHaq is an audit assistant, not legal or tax advice.
-        </p>
       </section>
 
-      <footer>
-        <span>PayHaq v0.1.0 · synthetic samples only · do not paste real PII</span>
-        <span>
-          <a href="https://github.com/j4yop/payhaq">GitHub</a> ·
-          <a href="https://huggingface.co/j4yop/payhaq-audit-4b">Model</a> ·
-          <a href="./app.html">Browser demo</a> ·
-          <a href="https://47dd965d32b4f8b8f2.gradio.live">Gradio</a> ·
-          <a href="https://github.com/j4yop/payhaq/releases/tag/v0.1.0">Release</a>
-        </span>
-      </footer>
-    </div>
+      <section class="band">
+        <div class="wrap">
+          <div>
+            <h2>Audit a payslip in your browser.</h2>
+            <p>
+              The permanent demo runs the same Python rule engine locally via WebAssembly. Pick a
+              sample or paste a synthetic payslip; nothing leaves the page.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="./app.html">Open the live audit <span aria-hidden="true">→</span></a>
+              <a class="btn btn-secondary" href="https://github.com/j4yop/payhaq">View the code</a>
+            </div>
+          </div>
+          <div class="shot">
+            <img src="./demo.png?v=2" alt="PayHaq audit showing a PF finding of ₹3,816 owed with the rule and evidence." />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <a class="wordmark" href="./" style="font-size:16px"><span class="seal" style="width:19px;height:19px;font-size:12px">P</span> PayHaq</a>
+            <p class="footer-note">Synthetic samples only. Do not paste real PII. An audit, not legal or tax advice.</p>
+          </div>
+          <div class="footer-links" aria-label="Project links">
+            <a href="https://github.com/j4yop/payhaq">GitHub</a>
+            <a href="https://huggingface.co/j4yop/payhaq-audit-4b">Model</a>
+            <a href="https://github.com/j4yop/payhaq/releases/tag/v0.1.0">Release</a>
+            <a href="https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4">Demo video</a>
+            <a href="https://f772bcff276ce0a826.gradio.live">Full Gradio demo</a>
+          </div>
+        </div>
+        <p class="footer-note"><em>Type:</em> Instrument Serif and Atkinson Hyperlegible (SIL OFL). <em>Data:</em> 2,000 synthetic Karnataka&nbsp;payslips.</p>
+      </div>
+    </footer>
+
+    <script>
+      // One authored moment: the total settles, then the finding stamp lands.
+      // Reduced motion users see the final value immediately.
+      (() => {
+        const total = document.querySelector("[data-total]");
+        if (!total) return;
+        const final = Number(total.dataset.total) || 0;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduce || !Number.isFinite(final)) return;
+        const format = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2 });
+        const start = performance.now();
+        const duration = 900;
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          total.textContent = format.format(Math.round(final * eased));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        total.textContent = format.format(0);
+        requestAnimationFrame(step);
+      })();
+    </script>
   </body>
 </html>
