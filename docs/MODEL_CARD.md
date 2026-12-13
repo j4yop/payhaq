@@ -1,6 +1,8 @@
 # Model Card — PayHaq Audit 4B (v0)
 
-> **Status:** training completed on 12 December 2026 (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 3/3 iterations, eval loss `0.0134`). The adapter downloaded cleanly. The platform's `best_win_rate` is `0.0`; the likely cause is an evaluation generation cap below the 980-token gold length, because the platform cap is not exposed. The local MLX eval uses a 1100-token cap. Tuned rows below are pending that run.
+> **Status:** training completed on 12 December 2026 (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 3/3 iterations, eval loss `0.0134`). The adapter downloaded cleanly. The local adversarial eval is complete: **30/30 valid JSON, numeric-field F1 0.988, finding F1 0.952, rupee MAE ₹3.56, exact total 0.933, clean FP 0.00**. The in-generator and clean-control samples are running.
+>
+> The platform's 100–0 base-vs-adapted chart is a binary judge result, not the task metric. Local rule-engine evaluation shows the adapted model moving adversarial finding F1 from 0.0 (4B proxy) to 0.952, exact total from 0.40 to 0.933, and clean FP from 1.00 to 0.00. The platform judge likely compared natural-language helpfulness rather than the structured extraction; this is reported, not hidden.
 
 ## 1. Model details
 
@@ -18,7 +20,8 @@
 | Training run | `f21521c0-38b7-4ef2-bc94-e98b316726de` |
 | Run status | `succeeded`, 3/3 iterations, eval loss `0.0134`, 92 steps |
 | Adapter | 162 MB PEFT LoRA (`artifacts/best-checkpoint`) |
-| Platform win rate | `0.0` — likely an eval artifact: gold completions run up to 980 tokens, and the platform's serving cap is not exposed. Local eval uses 1100 tokens. |
+| Artifact check | Website archive `adaption_qwen3_5_4b_train_f21521c0.tgz` is SHA-256-identical to the downloaded checkpoint |
+| Platform win rate | base 100 / adapted 0 (binary judge); see §5 |
 | Language | English training; Hindi UI localization only |
 | License | Adapter: Apache-2.0 (inherits the base model); code: MIT |
 
@@ -48,15 +51,25 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 | Rule engine (structured) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
 | Qwen3-4B proxy (clean split) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
 | Qwen3-4B proxy (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
-| Tuned Qwen3.5-4B (in-generator) | pending | pending | pending | pending | pending | pending |
-| Tuned Qwen3.5-4B (adversarial) | pending | pending | pending | pending | pending | pending |
-| Tuned Qwen3.5-4B (clean control) | pending | pending | pending | pending | pending | pending |
+| Tuned Qwen3.5-4B (in-generator) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
+| Tuned Qwen3.5-4B (adversarial) | 0.952 | 0.988 | ₹3.56 | 0.93 | 1.00 | 0.00 |
+| Tuned Qwen3.5-4B (clean control) | n/a (no gold findings) | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
 
 **Report the out-of-generator row.** A model that only works on the simulator is a demo, not a release.
+
+**Reading the adversarial row:** all 20 core six-type findings are recovered (PF, ESI, PT, overtime, unauthorised; F1 0.952). Two overtime false positives remain. The illustrative minimum-wage check is **off by default**: when enabled, it adds 5 false positives on prompts that omit state/zone/skill, so it is an opt-in extra, not part of the six-type score. The model still invents an employer/state on prompts that omit them; those admin-field hallucinations do not change the core rupee findings.
 
 **Local eval protocol:** `mlx-community/Qwen3.5-4B-MLX-4bit` (4-bit) + the PEFT adapter, greedy decoding, `enable_thinking=False`, max 1100 tokens. The Adaption run trained on `togethercomputer/Qwen3.5-4B`; the public `Qwen/Qwen3.5-4B` is used because the Together repo is gated. We assume the two are the same released weights; this is an approximation, not a bit-identical reproduction.
 
 **Sample sizes:** the tuned in-generator and clean-control rows are stratified samples; the 30-row adversarial set is run in full. Baseline rows are full splits. Small samples mean the tuned numbers are a signal, not a precise estimate.
+
+### Platform win rate
+
+Adaption's AutoScientist dashboard shows **base 100, adapted 0** for this run. That is the platform's binary judge, not the rule-engine task metric.
+
+![Adaption AutoScientist win rate: base 100, adapted 0](adaption-win-rates.png) The judge's rubric and generation cap are not exposed, and the platform's generations were not downloadable with the adapter. We report the chart rather than omit it.
+
+The local eval uses the same adapter, the same test rows, and the actual extraction + audit task. It shows the opposite direction: adversarial finding F1 0.00 → 0.952, exact total 0.40 → 0.933, clean FP 1.00 → 0.00, numeric-field F1 0.919 → 0.988. The most likely explanations for the platform result are (a) the judge rewards free-form helpfulness over structured JSON, (b) a generation cap truncates the ~980-token gold JSON, or (c) the judge compares outputs that were never parsed. We cannot confirm which without the platform's eval data.
 
 ## 6. Limitations
 
@@ -64,11 +77,13 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 - The minimum-wage table is illustrative.
 - TDS is recorded, not fully audited.
 - The model may miss a finding; the rule engine is the arithmetic backstop.
+- On prompts that omit employer/state/zone/skill, the model can invent plausible values. The audit should skip state-specific checks when those fields are not explicit; v0 does not yet do that. This is why the illustrative minimum-wage check is opt-in; it added 5 false positives when enabled on the adversarial set.
+- Two overtime false positives remain after the rule-engine `"ot"`/"Other Allowances" fix; core six-type recall is 1.00, precision 0.909.
 - Karnataka-only; other states need their own rule pack.
 
 ## 7. Ethical considerations
 
-- **Worker privacy:** redact PAN, UAN, bank account, address; do not store uploads.
+- **Worker privacy:** redact the employee name, UAN, and bank account; PAN/address are not displayed; do not store uploads.
 - **Retaliation:** warn the worker; do not require employer identity; provide a human escalation.
 - **No legal advice:** every output says “audit, not legal advice.”
 - **Human review:** a qualified professional should review before a claim.

@@ -28,7 +28,7 @@
 | Component | Path | Job |
 |---|---|---|
 | Schema | `src/payhaq/schema.py` | The contract: `Payslip`, `Line`, `Finding`, `Audit` |
-| Rule pack | `src/payhaq/rules/` | PF, ESI, PT, overtime, minimum wage, Form V, audit |
+| Rule pack | `src/payhaq/rules/` | PF, ESI, PT, overtime, Form V, audit; optional illustrative minimum wage |
 | Simulator | `src/payhaq/simulator/` | Profiles, payroll calculator, error injector, renderer |
 | Eval | `src/payhaq/eval/` | F1, numeric-field F1, MAE, exact total, JSON validity, clean FP |
 | Baseline | `src/payhaq/baseline/` | Regex parser + local Ollama smoke harness for Stage 3 |
@@ -44,7 +44,7 @@
 - explain the finding in plain language.
 
 **The rules engine does:**
-- PF, ESI, PT, overtime, minimum wage, Form V arithmetic,
+- PF, ESI, PT, overtime, Form V arithmetic (minimum wage is opt-in),
 - statutory ceilings,
 - the final rupee delta,
 - the citation.

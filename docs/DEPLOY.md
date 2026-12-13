@@ -75,15 +75,17 @@ Or use the Space web UI: **New Space → Gradio → upload the contents of
 - Download the evidence pack.
 - Switch to हिंदी: summary and letter change; rule citations stay English.
 
-## 5. After the tuned eval
+## 5. Tuned model in the demo
 
-1. If the tuned model beats the regex parser on `test_out` and a GPU Space is
-   available, add a **Rules / Tuned model** toggle; keep rules as the default.
-2. If it does not, keep the rule-engine Space and publish the model card with
-   the measured gap. Do not claim a model win the eval does not show.
-3. Rebuild the bundle and re-upload with
-   `commit_message="PayHaq v0.1.0 — tuned model"` only if step 1 is true.
-4. Add the Space URL to the HackCulture submission.
+The local demo now exposes **Rules (fast)** and **Tuned Qwen3.5-4B (slow)**.
+The tuned option loads the 4-bit MLX base plus the PEFT adapter lazily and takes
+~30 s per payslip on an M3. The public free CPU Space does **not** bundle the
+3 GB model, so it shows only the rules option and stays fast.
+
+The tuned model beats the proxy on the adversarial set (finding F1 0.952,
+MAE ₹3.56, clean FP 0.00), so the local toggle is enabled. A GPU
+Space or hosted endpoint would be needed to expose it publicly; do not add the
+3 GB weights to the free CPU Space.
 
 ## Notes
 

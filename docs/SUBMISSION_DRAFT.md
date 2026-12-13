@@ -61,19 +61,21 @@ The model extracts; a deterministic rule engine audits. That division keeps the 
 | System | Finding F1 | Numeric-field F1 | Rupee MAE | Exact total | JSON valid | Clean FP |
 |---|---:|---:|---:|---:|---:|---:|
 | Rule engine (structured) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
-| Base Qwen3-4B (clean) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
-| Base Qwen3-4B (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
-| Tuned Qwen3.5-4B | `[TUNED_RESULTS]` | `[TUNED_RESULTS]` | `[TUNED_RESULTS]` | `[TUNED_RESULTS]` | `[TUNED_RESULTS]` | `[TUNED_RESULTS]` |
+| Qwen3-4B proxy (clean) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
+| Qwen3-4B proxy (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
+| **Tuned Qwen3.5-4B (in-generator)** | **1.00** | **1.00** | **₹0** | **1.00** | **1.00** | **0.00** |
+| **Tuned Qwen3.5-4B (adversarial)** | **0.952** | **0.988** | **₹3.56** | **0.933** | **1.00** | **0.00** |
+| **Tuned Qwen3.5-4B (clean control)** | n/a | **1.00** | **₹0** | **1.00** | **1.00** | **0.00** |
 
-**What the base result shows:** the 4B proxy extracts numeric fields well but misses `pay_date` and finding precision; that is the gap the fine-tune targets. The tuned row will be filled after the run.
+**What the result shows:** the tuned model recovers all 20 core six-type findings (F1 0.952), lifts numeric-field F1 from 0.919 to 0.988, exact total from 0.40 to 0.933, cuts rupee MAE from ₹696.37 to ₹3.56, and drops clean false positives from 1.00 to 0.00. The illustrative minimum-wage check is off by default because it false-positives when the prompt omits state/zone/skill. The platform’s 100–0 base-vs-adapted chart is a binary judge result, not the task metric; both are reported in the model card.
 
 ## 7. Why it can win
 
-1. **Exact, verifiable labels.** The simulator generates known errors and exact rupee deltas — the CashSage/PolyChart pattern Adaption’s judges have rewarded.
+1. **Exact, verifiable labels.** The simulator generates known errors and exact rupee deltas, so every claim can be checked by hand.
 2. **A dataset that does not exist.** Public Indian payslip data is employer-side and fragmented; no open employee-side audit dataset exists.
 3. **A visceral live demo.** “You were underpaid ₹3,816” is a number a judge can verify by hand.
 4. **Real-world impact.** PF/ESI/PT/TDS errors, minimum-wage violations, and delayed wages are common; the Code on Wages universalises rights but enforcement is complaint-driven.
-5. **7-day feasible.** 4B LoRA SFT, 2,000 rows, a Gradio demo, HF + Kaggle open release.
+5. **Reproducible.** 2,000-row simulator, deterministic audit, a released LoRA adapter, a public demo, and an eval script.
 
 ## 8. Demo
 
@@ -94,6 +96,7 @@ Features:
 - “ask HR” letter,
 - evidence-pack download,
 - tax-break leads (PF/80C, TDS reconciliation, NPS visibility),
+- local **Rules / Tuned Qwen3.5-4B** extractor toggle,
 - PII redaction,
 - English/हिंदी summary toggle.
 

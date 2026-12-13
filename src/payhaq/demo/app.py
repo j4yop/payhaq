@@ -1,8 +1,8 @@
 """PayHaq Gradio demo.
 
-The current demo uses the deterministic rule engine as the extraction/audit
-baseline. The fine-tuned model will replace the extraction step; the audit
-engine, evidence pack, and UI stay the same.
+The default path uses the deterministic regex extractor and rule engine. A
+local "Tuned Qwen3.5-4B (slow)" option appears when the 4-bit base and PEFT
+adapter are present; the audit engine, evidence pack, and UI are shared.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from ..formatting import format_inr
 from ..rules.audit import audit_payslip
 from ..rules.pf import employee_pf
 from ..schema import Payslip, line_amount
+from ..simulator.render import render_text
 from .evidence import write_evidence_pack
 from .localize import build_letter
 from .localize import summary as localized_summary
@@ -41,25 +42,72 @@ def _load_sample(name: str) -> Payslip:
     return Payslip.from_dict(json.loads(path.read_text(encoding="utf-8")))
 
 
-def run(sample_name: str | None, pasted_text: str, language: str):
+def tuned_available() -> bool:
     try:
-        if pasted_text and pasted_text.strip():
+        from .tuned import available
+
+        return available()
+    except Exception:  # noqa: BLE001 - MLX is optional
+        return False
+
+
+def run(
+    sample_name: str | None,
+    pasted_text: str,
+    language: str,
+    extractor: str = "Rules (fast)",
+):
+    warning = ""
+    use_tuned = extractor.startswith("Tuned")
+    try:
+        if use_tuned:
+            from .tuned import get_extractor
+
+            if pasted_text and pasted_text.strip():
+                text = pasted_text
+            else:
+                text = render_text(_load_sample(sample_name or SAMPLE_NAMES[0]))
+            payslip = get_extractor().extract(text)
+        elif pasted_text and pasted_text.strip():
             payslip = parse_payslip_text(pasted_text)
         else:
             payslip = _load_sample(sample_name or SAMPLE_NAMES[0])
-    except (ParseError, ValueError, OSError) as exc:
-        return (
-            (
-                f"Could not read this payslip: {exc}. Use a standard or independent "
-                "layout, or pick one of the samples."
-            ),
-            "—",
-            [],
-            "",
-            None,
-            "{}",
-            "",
+    except Exception as exc:  # noqa: BLE001 - fall back to the parser
+        if not use_tuned:
+            return (
+                (
+                    f"Could not read this payslip: {exc}. Use a standard or independent "
+                    "layout, or pick one of the samples."
+                ),
+                "—",
+                [],
+                "",
+                None,
+                "{}",
+                "",
+            )
+        warning = (
+            f"Tuned extraction failed ({type(exc).__name__}: {exc}); "
+            "fell back to the rule-engine parser.\n\n"
         )
+        try:
+            if pasted_text and pasted_text.strip():
+                payslip = parse_payslip_text(pasted_text)
+            else:
+                payslip = _load_sample(sample_name or SAMPLE_NAMES[0])
+        except (ParseError, ValueError, OSError) as fallback_exc:
+            return (
+                (
+                    f"Could not read this payslip: {fallback_exc}. Use a standard "
+                    "or independent layout, or pick one of the samples."
+                ),
+                "—",
+                [],
+                "",
+                None,
+                "{}",
+                "",
+            )
 
     audit = audit_payslip(payslip)
     employee = redact_employee(payslip.employee)
@@ -81,7 +129,7 @@ def run(sample_name: str | None, pasted_text: str, language: str):
         f"**Bank A/c:** {employee['bank_account_masked']}  \n"
         f"**Pay period:** {payslip.pay_month}"
     )
-    summary = f"{header}\n\n{localized_summary(audit, language=language)}"
+    summary = f"{warning}{header}\n\n{localized_summary(audit, language=language)}"
     return (
         summary,
         format_inr(audit.total_underpayment),
@@ -155,10 +203,15 @@ def tax_leads(payslip: Payslip) -> str:
     return f"### Tax-break leads\n{body}\n\n_Leads only, not tax advice._"
 
 
-def run_ui(sample_name: str | None, pasted_text: str, language: str):
+def run_ui(
+    sample_name: str | None,
+    pasted_text: str,
+    language: str,
+    extractor: str = "Rules (fast)",
+):
     """Run the audit and adapt the findings table for the Markdown component."""
 
-    result = list(run(sample_name, pasted_text, language))
+    result = list(run(sample_name, pasted_text, language, extractor))
     result[2] = render_findings(result[2])
     # UI order: summary, total, table, tax leads, letter, evidence, raw JSON.
     return (result[0], result[1], result[2], result[6], result[3], result[4], result[5])
@@ -175,8 +228,8 @@ def main() -> None:
         gr.Markdown(
             "# PayHaq\n"
             "**Your payslip owes you.** Paste a payslip or pick a sample. The "
-            "audit checks PF, ESI, professional tax, overtime, minimum wage, and "
-            "Form V, and surfaces tax-break leads. "
+            "audit checks PF, ESI, professional tax, overtime, and Form V, and "
+            "surfaces tax-break leads. "
             "**Use synthetic samples only — do not paste real PII.** "
             "This is an audit, not legal advice."
         )
@@ -191,6 +244,20 @@ def main() -> None:
                 value="English",
                 label="Summary / letter language",
             )
+        extractor_choices = ["Rules (fast)"]
+        has_tuned = tuned_available()
+        if has_tuned:
+            extractor_choices.append("Tuned Qwen3.5-4B (slow)")
+        extractor = gr.Radio(
+            choices=extractor_choices,
+            value="Rules (fast)",
+            label="Extraction engine",
+            info=(
+                "Tuned loads a 3 GB model; first run takes ~30–60 s. Rules are instant."
+                if has_tuned
+                else "Deterministic rules; instant."
+            ),
+        )
         pasted = gr.Textbox(
             label="Or paste a payslip (optional)",
             lines=8,
@@ -207,8 +274,16 @@ def main() -> None:
         raw = gr.Textbox(label="Audit JSON", lines=12)
 
         outputs = [summary, total, table, tax, letter, evidence, raw]
-        button.click(run_ui, inputs=[sample, pasted, language], outputs=outputs)
-        demo.load(run_ui, inputs=[sample, pasted, language], outputs=outputs)
+        button.click(
+            run_ui,
+            inputs=[sample, pasted, language, extractor],
+            outputs=outputs,
+        )
+        demo.load(
+            run_ui,
+            inputs=[sample, pasted, language, extractor],
+            outputs=outputs,
+        )
 
     host = (
         os.environ.get("PAYHAQ_HOST")
