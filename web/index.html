@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PayHaq — Your payslip owes you.</title>
+    <meta
+      name="description"
+      content="India-first payslip auditor. PF, ESI, professional tax, overtime and Form V, with the exact rupees owed and the rule that applies."
+    />
+    <meta property="og:title" content="PayHaq — Your payslip owes you." />
+    <meta
+      property="og:description"
+      content="Paste an Indian payslip. Get the exact rupees owed, the rule, an ask-HR letter, and an evidence pack."
+    />
+    <style>
+      :root {
+        --ink: #0b1220;
+        --panel: #131c2e;
+        --line: #23314b;
+        --text: #e7edf7;
+        --muted: #93a3bd;
+        --accent: #f97316;
+        --good: #34d399;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(900px 500px at 80% -10%, rgba(249, 115, 22, 0.14), transparent 60%),
+          var(--ink);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+      nav {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 22px 0;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
+      .mark {
+        width: 26px; height: 26px; border-radius: 7px;
+        background: linear-gradient(135deg, var(--accent), #fb923c 60%, #facc15);
+      }
+      nav a { color: var(--muted); text-decoration: none; font-size: 14px; margin-left: 22px; }
+      nav a:hover { color: var(--text); }
+      header { padding: 64px 0 40px; }
+      .eyebrow {
+        display: inline-flex; align-items: center; gap: 8px;
+        color: var(--accent); font-weight: 650; font-size: 13px;
+        letter-spacing: 2.5px; text-transform: uppercase;
+      }
+      .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12); }
+      h1 {
+        font-size: clamp(42px, 7vw, 76px); line-height: 1.02; letter-spacing: -3px;
+        margin: 18px 0 0; font-weight: 820;
+      }
+      h1 span { color: var(--accent); }
+      .lede { color: var(--muted); font-size: clamp(17px, 2vw, 21px); max-width: 640px; margin: 20px 0 0; }
+      .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 13px 22px; border-radius: 12px; text-decoration: none;
+        font-weight: 650; font-size: 15px; border: 1px solid transparent;
+        transition: transform .15s ease, background .15s ease;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .primary { background: var(--accent); color: #1a0f04; }
+      .ghost { border-color: var(--line); color: var(--text); background: rgba(255,255,255,0.02); }
+      .ghost:hover { background: rgba(255,255,255,0.06); }
+      .shot {
+        margin: 44px 0 0; border: 1px solid var(--line); border-radius: 18px;
+        overflow: hidden; background: var(--panel);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      }
+      .shot img { display: block; width: 100%; height: auto; }
+      .shot-cap { display: flex; justify-content: space-between; gap: 16px; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+      .shot-cap b { color: var(--text); font-weight: 600; }
+      section { padding: 64px 0 0; }
+      h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -1px; margin: 0 0 12px; }
+      .sub { color: var(--muted); margin: 0 0 28px; max-width: 640px; }
+      .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+      .card h3 { margin: 0 0 6px; font-size: 16px; }
+      .card p { margin: 0; color: var(--muted); font-size: 14px; }
+      .num { color: var(--accent); font-weight: 800; font-size: 13px; letter-spacing: 1px; }
+      .stats { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+      .stat { border-left: 2px solid var(--accent); padding: 4px 0 4px 16px; }
+      .stat b { display: block; font-size: 26px; letter-spacing: -1px; }
+      .stat span { color: var(--muted); font-size: 13px; }
+      .note { margin: 24px 0 0; color: var(--muted); font-size: 13px; max-width: 720px; }
+      footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+      footer a { color: var(--muted); }
+      footer a:hover { color: var(--text); }
+      @media (max-width: 560px) {
+        nav a:not(.keep) { display: none; }
+        header { padding-top: 36px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav>
+        <div class="brand"><span class="mark" aria-hidden="true"></span> PayHaq</div>
+        <div>
+          <a href="#how">How it works</a>
+          <a href="#results">Results</a>
+          <a class="keep" href="https://github.com/j4yop/payhaq">GitHub</a>
+        </div>
+      </nav>
+
+      <header>
+        <div class="eyebrow"><span class="dot"></span> India-first · Karnataka · English + हिंदी</div>
+        <h1>Your payslip <span>owes you.</span></h1>
+        <p class="lede">
+          Paste an Indian payslip. PayHaq checks PF, ESI, professional tax, overtime, and Form V,
+          then returns the exact rupees owed, the rule that applies, an ask-HR letter, and an evidence pack.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="https://47dd965d32b4f8b8f2.gradio.live">Try the live demo →</a>
+          <a class="btn ghost" href="https://github.com/j4yop/payhaq">View the code</a>
+          <a class="btn ghost" href="https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4">Watch the 35s demo</a>
+        </div>
+
+        <figure class="shot">
+          <img
+            src="./demo.png"
+            alt="PayHaq auditing a payslip: PF was ₹6,816 but the lawful cap is ₹3,000, so ₹3,816 is owed."
+          />
+          <figcaption class="shot-cap">
+            <span><b>Real output.</b> PF charged on the wrong base.</span>
+            <span>₹3,816.00 owed · Code on Social Security, 2020</span>
+          </figcaption>
+        </figure>
+      </header>
+
+      <section id="how">
+        <h2>One payslip in. A defensible audit out.</h2>
+        <p class="sub">
+          The model extracts the structured payslip. A deterministic rule engine does the arithmetic
+          and cites the statute. Nothing is hardcoded to a sample.
+        </p>
+        <div class="grid">
+          <div class="card">
+            <div class="num">01</div>
+            <h3>Read</h3>
+            <p>A Qwen3.5-4B LoRA adapter extracts every line from standard, compact, independent, or adversarial layouts.</p>
+          </div>
+          <div class="card">
+            <div class="num">02</div>
+            <h3>Audit</h3>
+            <p>PF ceiling and base, ESI applicability, Karnataka PT, overtime at 2×, Form V fields.</p>
+          </div>
+          <div class="card">
+            <div class="num">03</div>
+            <h3>Act</h3>
+            <p>Exact rupee delta per finding, rule citation, ask-HR letter, and a downloadable evidence pack.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="results">
+        <h2>Measured, not claimed.</h2>
+        <p class="sub">30-row adversarial out-of-generator set, 30/30 valid JSON, local Apple Silicon eval.</p>
+        <div class="stats">
+          <div class="stat"><b>0.952</b><span>Finding F1</span></div>
+          <div class="stat"><b>0.988</b><span>Numeric-field F1</span></div>
+          <div class="stat"><b>0.933</b><span>Exact total match</span></div>
+          <div class="stat"><b>0.00</b><span>False positives on clean payslips</span></div>
+        </div>
+        <p class="note">
+          The 4B proxy scored 0.00 finding F1 and 1.00 clean false positives on the same set.
+          The platform's binary judge chart (100–0) is reported in the model card but is not the task metric.
+          PayHaq is an audit assistant, not legal or tax advice.
+        </p>
+      </section>
+
+      <footer>
+        <span>PayHaq v0.1.0 · synthetic samples only · do not paste real PII</span>
+        <span>
+          <a href="https://github.com/j4yop/payhaq">GitHub</a> ·
+          <a href="https://47dd965d32b4f8b8f2.gradio.live">Demo</a> ·
+          <a href="https://github.com/j4yop/payhaq/releases/tag/v0.1.0">Release</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>
