@@ -78,14 +78,40 @@ docker run -p 7860:7860 payhaq
 
 `Dockerfile` installs the package plus the demo extra and exposes port 7860.
 
+## 4. Vercel static demo (live now)
+
+**https://payhaq-web.vercel.app/app.html**
+
+This is the permanent, no-server demo. `web/app.html` loads Pyodide, unpacks
+`web/pyhaq.zip`, and runs the same parser + rule engine in the browser. It is a
+**standalone Vercel project deployed from a copy outside the Git repo**, so a
+GitHub push cannot overwrite it.
+
+To update it:
+
+```bash
+rm -rf /tmp/payhaq-web
+cp -R ~/payhaq/web /tmp/payhaq-web
+cd /tmp/payhaq-web
+vercel --prod --yes
+```
+
+The stable project alias is `payhaq-web.vercel.app`; verify that it points at
+the new deployment with `vercel alias ls`.
+
 ## Verify after deploy
 
-- Open the URL logged out.
-- PF sample: total **₹3,816.00**.
-- Clean sample + **हिंदी**: no finding.
-- Tax-break leads appear under the findings.
-- Download the evidence pack.
-- Paste a synthetic payslip.
+**Browser demo (permanent):**
 
-Then replace the `*.gradio.live` link in `README.md`, `docs/SUBMISSION*.md`, and
-the Vercel landing page (`web/index.html`).
+- Open `https://payhaq-web.vercel.app/app.html` logged out.
+- PF sample: **₹3,816.00**, one finding.
+- Clean sample: **₹0.00**, no finding.
+- Overtime sample: **₹1,100.00**, one finding.
+- Type a synthetic payslip: it parses and audits locally.
+
+**Full Gradio demo (temporary):**
+
+- Clean + **हिंदी**: no finding.
+- Tax-break leads under the findings.
+- Download the evidence pack.
+- Tuned-model toggle (Apple Silicon).
