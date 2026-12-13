@@ -26,9 +26,9 @@ Payroll software is built for employers. Employees have almost no tool to audit 
 
 1. Open the **browser demo** and keep the **PF-error** sample. Press **Audit payslip**.
 2. Confirm the finding: PF is `₹6,816.00`, the lawful cap is `₹3,000.00`, so `₹3,816.00` is owed. The table cites the Code on Social Security and the PF ceiling.
-3. Switch to **clean_payslip.json** and **हिंदी** — the audit reports no finding in Hindi.
-4. Scroll to **Tax-break leads**: PF/80C, TDS reconciliation, and NPS visibility, clearly marked as leads, not tax advice.
-5. Download the evidence pack, or paste the text of a synthetic payslip to see the extraction path.
+3. In the **full Gradio demo**, switch to **clean_payslip.json** and **हिंदी** — the audit reports no finding in Hindi.
+4. In the **full Gradio demo**, scroll to **Tax-break leads**: PF/80C, TDS reconciliation, and NPS visibility, clearly marked as leads, not tax advice.
+5. In the **full Gradio demo**, download the evidence pack. In either demo, paste the text of a synthetic payslip to see the extraction path.
 6. In the **full Gradio demo**, switch **Extraction engine** to **Tuned Qwen3.5-4B (slow)** to run the released adapter end-to-end. First use loads a 3 GB model and takes ~30–60 s per payslip; the default **Rules (fast)** path is instant. The browser demo and the public CPU Space keep Rules only.
 
 All samples are synthetic. Do not paste real PII.

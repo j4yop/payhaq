@@ -91,7 +91,7 @@ make demo
 
 Public demo (permanent): **https://payhaq-live.vercel.app/app.html** — the Python rule engine runs locally in the browser via WebAssembly. Full Gradio demo (temporary share): https://47dd965d32b4f8b8f2.gradio.live.
 
-Features:
+The permanent browser demo covers the same deterministic audit and findings table. The full Gradio demo adds:
 
 - pick a sample or paste a payslip,
 - findings table + total + citations,
