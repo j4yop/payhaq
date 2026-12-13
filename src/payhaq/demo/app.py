@@ -17,6 +17,7 @@ from ..formatting import format_inr
 from ..rules.audit import audit_payslip
 from ..rules.pf import employee_pf
 from ..schema import Payslip, line_amount
+from ..simulator.generate import SYSTEM_PROMPT
 from ..simulator.render import render_text
 from .evidence import write_evidence_pack
 from .localize import build_letter
@@ -64,10 +65,12 @@ def run(
             from .tuned import get_extractor
 
             if pasted_text and pasted_text.strip():
-                text = pasted_text
+                body = pasted_text
             else:
-                text = render_text(_load_sample(sample_name or SAMPLE_NAMES[0]))
-            payslip = get_extractor().extract(text)
+                body = render_text(_load_sample(sample_name or SAMPLE_NAMES[0]))
+            # The adapter was trained on this exact instruction prefix.
+            prompt = f"{SYSTEM_PROMPT}\n\nPAYSLIP\n-------\n{body}\n\nPAYSLIP JSON\n-----------"
+            payslip = get_extractor().extract(prompt)
         elif pasted_text and pasted_text.strip():
             payslip = parse_payslip_text(pasted_text)
         else:

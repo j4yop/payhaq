@@ -87,7 +87,7 @@ source .venv/bin/activate
 make demo
 ```
 
-Public demo: **https://509733d4ccafd2c5b9.gradio.live** (temporary Gradio share, up to one week; the HF Space is the permanent link).
+Public demo: **https://47dd965d32b4f8b8f2.gradio.live** (temporary Gradio share, up to one week; the HF Space is the permanent link).
 
 Features:
 
@@ -133,7 +133,7 @@ The full script and the recording tool are in `scripts/record_demo.mjs`.
 | Hugging Face link | `[HF_LINK]` |
 | GitHub | https://github.com/j4yop/payhaq |
 | Social links | `[LINKEDIN_POST]`, `[X_POST]` |
-| Additional URL | https://509733d4ccafd2c5b9.gradio.live |
+| Additional URL | https://47dd965d32b4f8b8f2.gradio.live |
 
 ## 12. Pre-submit checklist
 

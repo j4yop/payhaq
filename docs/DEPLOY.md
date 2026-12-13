@@ -1,6 +1,6 @@
 # Deploy the PayHaq Demo to Hugging Face Spaces
 
-**Live now (temporary Gradio share):** https://509733d4ccafd2c5b9.gradio.live
+**Live now (temporary Gradio share):** https://47dd965d32b4f8b8f2.gradio.live
 The Space is the permanent release link.
 
 The Space is a **Gradio demo of the rule-engine baseline**. The fine-tuned
@@ -77,7 +77,7 @@ Or use the Space web UI: **New Space → Gradio → upload the contents of
 
 ## 5. Tuned model in the demo
 
-The local demo now exposes **Rules (fast)** and **Tuned Qwen3.5-4B (slow)**.
+The local and public demos expose **Rules (fast)** and **Tuned Qwen3.5-4B (slow)**; the tuned option works end-to-end in the UI. The public Gradio share runs on this Mac, so it has the model; a free CPU Space would not.
 The tuned option loads the 4-bit MLX base plus the PEFT adapter lazily and takes
 ~30 s per payslip on an M3. The public free CPU Space does **not** bundle the
 3 GB model, so it shows only the rules option and stays fast.
