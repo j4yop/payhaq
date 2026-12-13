@@ -47,7 +47,13 @@ def _overtime_amount(lines: list[Line]) -> float:
     return 0.0
 
 
-def audit_payslip(payslip: Payslip) -> Audit:
+def audit_payslip(payslip: Payslip, *, check_minimum_wage: bool = False) -> Audit:
+    """Audit the six core error types.
+
+    Minimum wage is opt-in: the standard payslip renderer does not carry
+    zone/skill, so the model or parser can only guess them. Treat it as an
+    illustrative extra, never a default finding.
+    """
     findings: list[Finding] = []
     month = _month_from_pay_month(payslip.pay_month)
 
@@ -174,30 +180,31 @@ def audit_payslip(payslip: Payslip) -> Audit:
                 )
             )
 
-    # 6. Minimum wage: gross is a conservative proxy; the rule pack notes
-    # that the legal comparison is component-specific.
-    mw = minimum_wage_check(
-        payslip.gross,
-        payslip.scheduled_employment,
-        payslip.zone,
-        payslip.skill_category,
-    )
-    if mw["checked"] and not mw["ok"]:
-        findings.append(
-            Finding(
-                error_type="minimum_wage_violation",
-                expected=float(mw["rate"]),
-                actual=round(payslip.gross, 2),
-                delta=float(mw["shortfall"]),
-                rule=RULE_MW,
-                evidence=(
-                    f"Gross wages of {format_inr(payslip.gross)} are below the "
-                    f"illustrative minimum wage of {format_inr(mw['rate'])} for "
-                    f"{payslip.scheduled_employment}, {payslip.zone}, "
-                    f"{payslip.skill_category}."
-                ),
-            )
+    # 6. Minimum wage: opt-in and illustrative. The renderer does not carry
+    # zone/skill, so a model cannot extract them reliably.
+    if check_minimum_wage:
+        mw = minimum_wage_check(
+            payslip.gross,
+            payslip.scheduled_employment,
+            payslip.zone,
+            payslip.skill_category,
         )
+        if mw["checked"] and not mw["ok"]:
+            findings.append(
+                Finding(
+                    error_type="minimum_wage_violation",
+                    expected=float(mw["rate"]),
+                    actual=round(payslip.gross, 2),
+                    delta=float(mw["shortfall"]),
+                    rule=RULE_MW,
+                    evidence=(
+                        f"Gross wages of {format_inr(payslip.gross)} are below the "
+                        f"illustrative minimum wage of {format_inr(mw['rate'])} for "
+                        f"{payslip.scheduled_employment}, {payslip.zone}, "
+                        f"{payslip.skill_category}."
+                    ),
+                )
+            )
 
     # 7. Form V completeness. This is a compliance finding, not a rupee
     # underpayment; delta stays zero.

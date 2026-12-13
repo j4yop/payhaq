@@ -82,8 +82,8 @@ The tuned option loads the 4-bit MLX base plus the PEFT adapter lazily and takes
 ~30 s per payslip on an M3. The public free CPU Space does **not** bundle the
 3 GB model, so it shows only the rules option and stays fast.
 
-The tuned model beats the proxy on the adversarial set (finding F1 0.851,
-core six-type F1 0.952, clean FP 0.00), so the local toggle is enabled. A GPU
+The tuned model beats the proxy on the adversarial set (finding F1 0.952,
+MAE ₹3.56, clean FP 0.00), so the local toggle is enabled. A GPU
 Space or hosted endpoint would be needed to expose it publicly; do not add the
 3 GB weights to the free CPU Space.
 

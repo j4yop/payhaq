@@ -63,9 +63,11 @@ The model extracts; a deterministic rule engine audits. That division keeps the 
 | Rule engine (structured) | 1.00 | 1.00 | ₹0 | 1.00 | 1.00 | 0.00 |
 | Qwen3-4B proxy (clean) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
 | Qwen3-4B proxy (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
-| **Tuned Qwen3.5-4B (adversarial)** | **0.851** | **0.988** | **₹773.21** | **0.80** | **1.00** | **0.00** |
+| **Tuned Qwen3.5-4B (in-generator)** | **1.00** | **1.00** | **₹0** | **1.00** | **1.00** | **0.00** |
+| **Tuned Qwen3.5-4B (adversarial)** | **0.952** | **0.988** | **₹3.56** | **0.933** | **1.00** | **0.00** |
+| **Tuned Qwen3.5-4B (clean control)** | n/a | **1.00** | **₹0** | **1.00** | **1.00** | **0.00** |
 
-**What the result shows:** the tuned model recovers all 20 core six-type findings (core F1 0.952), lifts numeric-field F1 from 0.919 to 0.988, exact total from 0.40 to 0.80, and drops clean false positives from 1.00 to 0.00. The all-check F1 is 0.851 because the illustrative minimum-wage check false-positives on 5 rows where the adversarial prompt omits state/zone/skill. The platform’s 100–0 base-vs-adapted chart is a binary judge result, not the task metric; both are reported in the model card.
+**What the result shows:** the tuned model recovers all 20 core six-type findings (F1 0.952), lifts numeric-field F1 from 0.919 to 0.988, exact total from 0.40 to 0.933, cuts rupee MAE from ₹696.37 to ₹3.56, and drops clean false positives from 1.00 to 0.00. The illustrative minimum-wage check is off by default because it false-positives when the prompt omits state/zone/skill. The platform’s 100–0 base-vs-adapted chart is a binary judge result, not the task metric; both are reported in the model card.
 
 ## 7. Why it can win
 

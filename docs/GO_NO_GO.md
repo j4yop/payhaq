@@ -29,7 +29,9 @@ The local LLM is **Qwen2.5-0.5B via Ollama**, JSON mode, temperature 0, 5 rows p
 | Local Qwen2.5-0.5B | `test_out` adversarial | **0.20** | **0.25** | **0.00** | ₹696.37 | 0.40 | 0.00 |
 | **Local Qwen3-4B proxy** | `test_in` | **1.00** | **1.00** | **0.286** | ₹0 | 1.00 | **1.00** |
 | **Local Qwen3-4B proxy** | `test_out` adversarial | **0.80** | **0.919** | **0.00** | ₹696.37 | 0.40 | **1.00** |
-| **Tuned Qwen3.5-4B** | local `test_out` | **1.00** | **0.988** | **0.851** | **₹773.21** | **0.80** | **0.00** |
+| **Tuned Qwen3.5-4B** | local `test_in` | **1.00** | **1.00** | **1.00** | **₹0** | **1.00** | **0.00** |
+| **Tuned Qwen3.5-4B** | local `test_out` | **1.00** | **0.988** | **0.952** | **₹3.56** | **0.933** | **0.00** |
+| **Tuned Qwen3.5-4B** | local `clean_control` | **1.00** | **1.00** | n/a | **₹0** | **1.00** | **0.00** |
 
 **Reading the table:**
 

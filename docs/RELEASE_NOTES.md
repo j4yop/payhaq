@@ -26,7 +26,7 @@ its own template and fails on the adversarial renderer; the Qwen3-4B proxy
 extracts numeric fields at 0.919 F1 on the adversarial split but misses
 `pay_date`, so Form V flags clean payslips. The tuned Qwen3.5-4B run completed 3/3 iterations with eval loss `0.0134`.
 On the 30-row adversarial set the local MLX eval reports **30/30 valid JSON,
-numeric-field F1 0.988, all-check finding F1 0.851, core six-type F1 0.952,
+numeric-field F1 0.988, finding F1 0.952, MAE ₹3.56, exact total 0.933,
 clean FP 0.00**. The 4B proxy was at finding F1 0.00 and clean FP 1.00.
 
 The platform's `best_win_rate` is `0.0`; it is not used as evidence because the

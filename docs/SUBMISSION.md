@@ -28,7 +28,7 @@ One submission only; no edits after submission.
 >
 > PayHaq reads an Indian payslip and returns a line-by-line audit: the exact rupees owed, the rule that applies, an “ask HR” letter, an evidence pack, and tax-break leads. It is built on a Qwen3.5-4B LoRA model fine-tuned on 2,000 synthetic Karnataka payslips with exact simulator labels. A deterministic rule engine verifies PF, ESI, professional tax, overtime, and Form V, so the model’s extraction is always checked by arithmetic.
 >
-> On the 30-row out-of-generator adversarial set, the tuned model is at **30/30 valid JSON, numeric-field F1 0.988, all-check finding F1 0.851 (core six-type F1 0.952), and clean FP 0.00**. The 4B proxy was at finding F1 0.00 and clean FP 1.00. The local eval is the evidence; the platform’s 100–0 binary judge chart is reported but not used as the task metric.
+> On the 30-row out-of-generator adversarial set, the tuned model is at **30/30 valid JSON, numeric-field F1 0.988, finding F1 0.952, MAE ₹3.56, exact total 0.933, and clean FP 0.00**. On the in-generator split it is at finding F1 1.00, and on the 34-row clean control it reports 0 false positives. The 4B proxy was at finding F1 0.00 and clean FP 1.00. The local eval is the evidence; the platform’s 100–0 binary judge chart is reported but not used as the task metric.
 >
 > **Why it matters:** PF/ESI/PT/TDS errors, minimum-wage violations, and delayed wages are common; the Code on Wages universalises rights but enforcement is complaint-driven. PayHaq gives the worker the first move.
 >

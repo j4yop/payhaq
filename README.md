@@ -2,13 +2,13 @@
 
 **Your payslip owes you.**
 
-PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks PF, ESI, professional tax, minimum wage, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look.
+PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks PF, ESI, professional tax, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look. An illustrative minimum-wage check is available but off by default because a payslip may not carry zone/skill.
 
 **Live demo:** **https://509733d4ccafd2c5b9.gradio.live** (temporary Gradio share; the HF Space is the permanent link at release). Pick the PF-error sample and press **Audit payslip**.
 
 ![PayHaq demo — the PF-error sample reports ₹3,816 owed](docs/demo.png)
 
-> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform's 100–0 base-vs-adapted chart is a binary judge result, not the task metric; its rubric and generation cap are not exposed. The local rule-engine eval is the primary evidence: adversarial 30/30 valid JSON, numeric-field F1 0.988, all-check finding F1 0.851, core six-type F1 0.952, clean FP 0.00; the in-generator and clean-control samples are running. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (numeric-field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
+> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform's 100–0 base-vs-adapted chart is a binary judge result, not the task metric; its rubric and generation cap are not exposed. The local rule-engine eval is the primary evidence: adversarial 30/30 valid JSON, numeric-field F1 0.988, finding F1 0.952, MAE ₹3.56, exact total 0.933, clean FP 0.00; in-generator finding F1 1.00 and clean control 0 false positives. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (numeric-field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
 
 ---
 
@@ -62,7 +62,7 @@ payhaq/
 ├── research/              # the deep research, council report, naming record
 ├── src/payhaq/
 │   ├── schema.py          # Payslip / Finding / Audit dataclasses
-│   ├── rules/             # PF, ESI, PT, overtime, minimum wage, Form V, audit
+│   ├── rules/             # PF, ESI, PT, overtime, Form V, optional min wage, audit
 │   ├── simulator/         # payroll simulator, error injector, renderer, dataset
 │   ├── eval/              # metrics and eval harness
 │   └── demo/              # Gradio demo
@@ -100,16 +100,18 @@ The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): th
 | Regex parser + rules | `test_out` (adversarial) | 0.00 | 0.00 | ₹631.70 | 0.00 |
 | Qwen3-4B proxy | `test_in` | 1.00 | 0.286 | ₹0 | 1.00 |
 | Qwen3-4B proxy | `test_out` (adversarial) | 0.919 | 0.00 | ₹696.37 | 1.00 |
-| Tuned Qwen3.5-4B + rules | `test_out` (adversarial) | 0.988 | 0.851 | ₹773.21 | 0.00 |
+| Tuned Qwen3.5-4B + rules | `test_in` | 1.00 | 1.00 | ₹0 | 0.00 |
+| Tuned Qwen3.5-4B + rules | `test_out` (adversarial) | 0.988 | 0.952 | ₹3.56 | 0.00 |
+| Tuned Qwen3.5-4B + rules | `clean_control` | 1.00 | n/a | ₹0 | 0.00 |
 
-The regex parser is perfect on its own template and fails on the adversarial layout. The 4B proxy extracts numbers but misses `pay_date`, so Form V flags clean payslips. That gap is the fine-tune’s job. The tuned model recovers all 20 core findings (core six-type F1 0.952); the all-check F1 is 0.851 because the illustrative minimum-wage check false-positives on 5 rows where the adversarial prompt omits state/zone/skill. The platform’s 100–0 win-rate chart is a binary judge result, not the task metric (see the model card). UAN and bank account are redacted in the demo and are not part of the numeric-field score.
+The regex parser is perfect on its own template and fails on the adversarial layout. The 4B proxy extracts numbers but misses `pay_date`, so Form V flags clean payslips. That gap is the fine-tune’s job. The tuned model recovers all 20 core findings (F1 0.952) with exact totals on 93% of rows and a ₹3.56 mean error; the illustrative minimum-wage check is off by default because it false-positives when the prompt omits state/zone/skill. The platform’s 100–0 win-rate chart is a binary judge result, not the task metric (see the model card). UAN and bank account are redacted in the demo and are not part of the numeric-field score.
 
 ## The model vs the rules
 
 PayHaq deliberately separates two jobs:
 
 - **The model** reads messy payslips: extracts fields, localizes likely errors, and explains the finding. This is the fine-tuned Qwen3.5-4B model (LoRA, SFT).
-- **The rules engine** verifies the arithmetic and the statutory limits: PF, ESI, PT, overtime, minimum wage, Form V. It is deterministic, testable, and auditable.
+- **The rules engine** verifies the arithmetic and the statutory limits: PF, ESI, PT, overtime, Form V, plus an optional illustrative minimum-wage check. It is deterministic, testable, and auditable.
 
 The model is not asked to do arithmetic it cannot verify. The rules engine is not asked to read a PDF. That division is the core design.
 

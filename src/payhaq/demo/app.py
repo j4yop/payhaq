@@ -228,8 +228,8 @@ def main() -> None:
         gr.Markdown(
             "# PayHaq\n"
             "**Your payslip owes you.** Paste a payslip or pick a sample. The "
-            "audit checks PF, ESI, professional tax, overtime, minimum wage, and "
-            "Form V, and surfaces tax-break leads. "
+            "audit checks PF, ESI, professional tax, overtime, and Form V, and "
+            "surfaces tax-break leads. "
             "**Use synthetic samples only — do not paste real PII.** "
             "This is an audit, not legal advice."
         )
