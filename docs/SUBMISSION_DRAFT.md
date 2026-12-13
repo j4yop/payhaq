@@ -1,6 +1,6 @@
 # PayHaq — HackCulture Submission Draft
 
-> **Status:** training complete (3/3 iterations, eval loss `0.0134`); tuned local eval running. Replace `[TUNED_RESULTS]`, `[HF_LINK]`, `[KAGGLE_LINK]`, and `[VIDEO_LINK]` after the MLX eval and release uploads.
+> **Status:** final. SFT 3/3 (eval loss `0.0134`); tuned eval complete; HF adapter and permanent browser demo are live. Kaggle is the only optional gap (needs `KAGGLE_USERNAME` / `KAGGLE_KEY`); the GitHub release mirrors the adapter, dataset, and video.
 
 ---
 
@@ -86,10 +86,10 @@ cd ~/payhaq
 source .venv/bin/activate
 make demo
 
-# Permanent browser demo (no server): https://payhaq-site.vercel.app/app.html
+# Permanent browser demo (no server): https://payhaq-live.vercel.app/app.html
 ```
 
-Public demo (permanent): **https://payhaq-site.vercel.app/app.html** — the Python rule engine runs locally in the browser via WebAssembly. Full Gradio demo (temporary share): https://47dd965d32b4f8b8f2.gradio.live.
+Public demo (permanent): **https://payhaq-live.vercel.app/app.html** — the Python rule engine runs locally in the browser via WebAssembly. Full Gradio demo (temporary share): https://47dd965d32b4f8b8f2.gradio.live.
 
 Features:
 
@@ -104,8 +104,10 @@ Features:
 
 ## 9. Open release
 
-- Hugging Face: `[HF_LINK]`
-- Kaggle: `[KAGGLE_LINK]`
+- Hugging Face: https://huggingface.co/j4yop/payhaq-audit-4b
+- Kaggle: pending keys; GitHub mirror: https://github.com/j4yop/payhaq/releases/tag/v0.1.0
+- Browser demo: https://payhaq-live.vercel.app/app.html
+- Video: https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4
 - GitHub: https://github.com/j4yop/payhaq
 - Demo video: `artifacts/payhaq-demo.mp4` (GitHub release asset)
 
@@ -131,11 +133,11 @@ The full script and the recording tool are in `scripts/record_demo.mjs`.
 | Field | Value |
 |---|---|
 | Briefly describe your idea | §2–§7 above |
-| Kaggle link | `[KAGGLE_LINK]` |
-| Hugging Face link | `[HF_LINK]` |
+| Kaggle link | Pending keys; GitHub release mirror |
+| Hugging Face link | https://huggingface.co/j4yop/payhaq-audit-4b |
 | GitHub | https://github.com/j4yop/payhaq |
-| Social links | `[LINKEDIN_POST]`, `[X_POST]` |
-| Additional URL | https://payhaq-site.vercel.app/app.html |
+| Social links | Optional; not used |
+| Additional URL | https://payhaq-live.vercel.app/app.html |
 
 ## 12. Pre-submit checklist
 

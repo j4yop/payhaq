@@ -284,8 +284,8 @@ sys.path.insert(0, "/home/pyodide")
           pyodide.runPython(PY);
           ready = true;
           $("audit").disabled = false;
-          setStatus("Ready. The audit runs locally in this tab.", "ready");
           await loadSample($("sample").value);
+          setStatus("Ready. The audit runs locally in this tab.", "ready");
         } catch (e) {
           setStatus("The Python runtime could not load.", "error");
           showError(String(e));

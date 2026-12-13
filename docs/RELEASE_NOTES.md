@@ -51,7 +51,7 @@ GPU/MLX inference. Use synthetic samples only.
 ## Links
 
 - Code: https://github.com/j4yop/payhaq
-- Browser demo (permanent): https://payhaq-site.vercel.app/app.html
+- Browser demo (permanent): https://payhaq-live.vercel.app/app.html
 - Full Gradio demo (temporary): https://47dd965d32b4f8b8f2.gradio.live
 - Model card: `docs/MODEL_CARD.md`
 - Data card: `docs/DATA_CARD.md`
