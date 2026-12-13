@@ -120,7 +120,7 @@ public video link at submission.
 | 10–16s | Findings table: expected ₹3,000, actual ₹6,816, rule citation | “PayHaq reads the payslip, extracts every line, and audits it against the Karnataka rule pack. Here, PF was charged on the wrong base.” |
 | 16–22s | Ask-HR letter + evidence pack | “Three thousand eight hundred sixteen rupees owed, with the exact rule. Download the evidence pack, and the ask-HR letter.” |
 | 22–28s | Clean sample + **हिंदी**; no findings | “Switch to Hindi, and a clean payslip reports no findings.” |
-| 28–31.8s | End card: **Every rupee, your right.** | “PayHaq. Every rupee, your right.” |
+| 31.6–34.6s | End card: **Every rupee, your right.** | “PayHaq. Every rupee, your right.” |
 
 The full script and the recording tool are in `scripts/record_demo.mjs`.
 
