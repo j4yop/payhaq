@@ -94,6 +94,7 @@ Features:
 - “ask HR” letter,
 - evidence-pack download,
 - tax-break leads (PF/80C, TDS reconciliation, NPS visibility),
+- local **Rules / Tuned Qwen3.5-4B** extractor toggle,
 - PII redaction,
 - English/हिंदी summary toggle.
 

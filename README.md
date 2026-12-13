@@ -25,6 +25,7 @@ Payroll software is built for employers. Employees have almost no tool to audit 
 3. Switch to **clean_payslip.json** and **हिंदी** — the audit reports no finding in Hindi.
 4. Scroll to **Tax-break leads**: PF/80C, TDS reconciliation, and NPS visibility, clearly marked as leads, not tax advice.
 5. Download the evidence pack, or paste the text of a synthetic payslip to see the extraction path.
+6. Switch **Extraction engine** to **Tuned Qwen3.5-4B (slow)** to run the released adapter end-to-end. First use loads a 3 GB model and takes ~30–60 s per payslip; the default **Rules (fast)** path is instant. The public CPU Space keeps Rules only.
 
 All samples are synthetic. Do not paste real PII.
 

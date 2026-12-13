@@ -20,6 +20,7 @@
 | Training run | `f21521c0-38b7-4ef2-bc94-e98b316726de` |
 | Run status | `succeeded`, 3/3 iterations, eval loss `0.0134`, 92 steps |
 | Adapter | 162 MB PEFT LoRA (`artifacts/best-checkpoint`) |
+| Artifact check | Website archive `adaption_qwen3_5_4b_train_f21521c0.tgz` is SHA-256-identical to the downloaded checkpoint |
 | Platform win rate | `0.0` — likely an eval artifact: gold completions run up to 980 tokens, and the platform's serving cap is not exposed. Local eval uses 1100 tokens. |
 | Language | English training; Hindi UI localization only |
 | License | Adapter: Apache-2.0 (inherits the base model); code: MIT |
