@@ -1,0 +1,87 @@
+# Host the PayHaq demo permanently
+
+The Gradio **share** link (`*.gradio.live`) is temporary: it lasts up to a week and
+only while the process runs on this Mac. Judges need a stable URL, so the app has
+to run on a host that stays up.
+
+The app is a normal Gradio/Python process. It binds whatever the host provides:
+`PORT`, `GRADIO_SERVER_PORT`, or `PAYHAQ_PORT`, and `0.0.0.0` for
+`GRADIO_SERVER_NAME`.
+
+| Option | URL | Cost | Tuned model? | Credential needed |
+|---|---|---|---|---|
+| **Hugging Face Spaces** (recommended) | `https://huggingface.co/spaces/j4yop/payhaq-demo` | Free | No (CPU Space runs rules) | `HF_TOKEN` |
+| Render | `https://payhaq-demo.onrender.com` | Free tier (sleeps when idle) | No | Render account |
+| Railway / Fly.io | custom | Small | No | account |
+| Vercel | landing page only | Free | Never | Vercel login |
+
+The tuned 4B extractor needs Apple Silicon/MLX or a GPU, so the permanent public
+deploy runs the deterministic rule engine. The adapter is released on Hugging Face
+and in the GitHub release.
+
+## 1. Hugging Face Space (recommended)
+
+1. Create a **write** token at <https://huggingface.co/settings/tokens>.
+2. Add it locally: `HF_TOKEN=hf_...` in `~/payhaq/.env` (never commit it).
+3. Then:
+
+```bash
+cd ~/payhaq
+source .venv/bin/activate
+python scripts/build_space.py
+python - <<'PY'
+import os
+from pathlib import Path
+from huggingface_hub import HfApi
+
+for line in Path(".env").read_text().splitlines():
+    if line.startswith("HF_TOKEN="):
+        os.environ["HF_TOKEN"] = line.split("=", 1)[1].strip()
+
+api = HfApi()
+repo_id = "j4yop/payhaq-demo"
+api.create_repo(repo_id=repo_id, repo_type="space", space_sdk="gradio", exist_ok=True)
+api.upload_folder(repo_id=repo_id, repo_type="space", folder_path="artifacts/space",
+                  commit_message="PayHaq demo v0.1.0")
+print(f"https://huggingface.co/spaces/{repo_id}")
+PY
+```
+
+The Space builds `artifacts/space` (app, package, samples). It does not include the
+3 GB model.
+
+## 2. Render
+
+The repo has a `render.yaml` blueprint.
+
+```bash
+# push the repo, then in the Render dashboard:
+# New → Blueprint → select j4yop/payhaq
+```
+
+Or create a Web Service manually with:
+
+- Build: `pip install -e ".[demo]"`
+- Start: `python -m payhaq.demo.app`
+- Env: `GRADIO_SERVER_NAME=0.0.0.0`, `GRADIO_ANALYTICS_ENABLED=False`
+
+## 3. Docker (any host)
+
+```bash
+docker build -t payhaq .
+docker run -p 7860:7860 payhaq
+```
+
+`Dockerfile` installs the package plus the demo extra and exposes port 7860.
+
+## Verify after deploy
+
+- Open the URL logged out.
+- PF sample: total **₹3,816.00**.
+- Clean sample + **हिंदी**: no finding.
+- Tax-break leads appear under the findings.
+- Download the evidence pack.
+- Paste a synthetic payslip.
+
+Then replace the `*.gradio.live` link in `README.md`, `docs/SUBMISSION*.md`, and
+the Vercel landing page (`web/index.html`).

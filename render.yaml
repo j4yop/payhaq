@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: payhaq-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -e ".[demo]"
+    startCommand: python -m payhaq.demo.app
+    envVars:
+      - key: GRADIO_SERVER_NAME
+        value: 0.0.0.0
+      - key: GRADIO_ANALYTICS_ENABLED
+        value: "False"
+      - key: PYTHON_VERSION
+        value: 3.13.9

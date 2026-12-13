@@ -296,6 +296,7 @@ def main() -> None:
     port = int(
         os.environ.get("PAYHAQ_PORT")
         or os.environ.get("GRADIO_SERVER_PORT")
+        or os.environ.get("PORT")
         or "7860"
     )
     demo.launch(
