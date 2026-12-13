@@ -14,8 +14,8 @@ The app is a normal Gradio/Python process. It binds whatever the host provides:
 | **Hugging Face Spaces** | `https://huggingface.co/spaces/j4yop/payhaq-demo` | **PRO required** (402 on free) | No | HF PRO |
 | Render | `https://payhaq-demo.onrender.com` | Free tier (sleeps when idle) | No | Render account |
 | Railway / Fly.io | custom | Small | No | account |
-| **Vercel static demo** (live now) | `https://payhaq-live.vercel.app/app.html` | Free | No (rules only) | none |
-| Vercel landing page | `https://payhaq-live.vercel.app` | Free | Never | none |
+| **Vercel static demo** (live now) | `https://payhaq-web.vercel.app/app.html` | Free | No (rules only) | none |
+| Vercel landing page | `https://payhaq-web.vercel.app` | Free | Never | none |
 
 The **permanent** public demo is the Vercel/Pyodide build: the Python rule engine
 runs client-side, so there is no server to sleep or expire. The full Gradio UI

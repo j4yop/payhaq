@@ -86,10 +86,10 @@ cd ~/payhaq
 source .venv/bin/activate
 make demo
 
-# Permanent browser demo (no server): https://payhaq-live.vercel.app/app.html
+# Permanent browser demo (no server): https://payhaq-web.vercel.app/app.html
 ```
 
-Public demo (permanent): **https://payhaq-live.vercel.app/app.html** — the Python rule engine runs locally in the browser via WebAssembly. Full Gradio demo (temporary share): https://47dd965d32b4f8b8f2.gradio.live.
+Public demo (permanent): **https://payhaq-web.vercel.app/app.html** — the Python rule engine runs locally in the browser via WebAssembly. Full Gradio demo (temporary share): https://47dd965d32b4f8b8f2.gradio.live.
 
 The permanent browser demo covers the same deterministic audit and findings table. The full Gradio demo adds:
 
@@ -106,7 +106,7 @@ The permanent browser demo covers the same deterministic audit and findings tabl
 
 - Hugging Face: https://huggingface.co/j4yop/payhaq-audit-4b
 - Kaggle: pending keys; GitHub mirror: https://github.com/j4yop/payhaq/releases/tag/v0.1.0
-- Browser demo: https://payhaq-live.vercel.app/app.html
+- Browser demo: https://payhaq-web.vercel.app/app.html
 - Video: https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4
 - GitHub: https://github.com/j4yop/payhaq
 - Demo video: `artifacts/payhaq-demo.mp4` (GitHub release asset)
@@ -137,7 +137,7 @@ The full script and the recording tool are in `scripts/record_demo.mjs`.
 | Hugging Face link | https://huggingface.co/j4yop/payhaq-audit-4b |
 | GitHub | https://github.com/j4yop/payhaq |
 | Social links | Optional; not used |
-| Additional URL | https://payhaq-live.vercel.app/app.html |
+| Additional URL | https://payhaq-web.vercel.app/app.html |
 
 ## 12. Pre-submit checklist
 
