@@ -8,7 +8,7 @@ PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks
 
 ![PayHaq demo — the PF-error sample reports ₹3,816 owed](docs/demo.png)
 
-> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform reported `best_win_rate: 0.0`; that is likely an evaluation artifact because the gold JSON runs up to 980 tokens and the platform's generation cap is not exposed. The local MLX evaluation uses a 1100-token cap and is running now. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (numeric-field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
+> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform's 100–0 base-vs-adapted chart is a binary judge result, not the task metric; its rubric and generation cap are not exposed. The local rule-engine eval is the primary evidence. The local MLX adversarial evaluation is complete (30/30 valid JSON, numeric-field F1 0.988, all-check finding F1 0.851, core six-type F1 0.952, clean FP 0.00); the in-generator and clean-control samples are running. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (numeric-field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
 
 ---
 
@@ -99,9 +99,9 @@ The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): th
 | Regex parser + rules | `test_out` (adversarial) | 0.00 | 0.00 | ₹631.70 | 0.00 |
 | Qwen3-4B proxy | `test_in` | 1.00 | 0.286 | ₹0 | 1.00 |
 | Qwen3-4B proxy | `test_out` (adversarial) | 0.919 | 0.00 | ₹696.37 | 1.00 |
-| Tuned Qwen3.5-4B + rules | `test_out` | pending | pending | pending | pending |
+| Tuned Qwen3.5-4B + rules | `test_out` (adversarial) | 0.988 | 0.851 | ₹773.21 | 0.00 |
 
-The regex parser is perfect on its own template and fails on the adversarial layout. The 4B proxy extracts numbers but misses `pay_date`, so Form V flags clean payslips. That gap is the fine-tune’s job. The local MLX eval fills the last row; the platform’s `best_win_rate` is not used as evidence (see the model card). UAN and bank account are redacted in the demo and are not part of the numeric-field score.
+The regex parser is perfect on its own template and fails on the adversarial layout. The 4B proxy extracts numbers but misses `pay_date`, so Form V flags clean payslips. That gap is the fine-tune’s job. The tuned model recovers all 20 core findings (core six-type F1 0.952); the all-check F1 is 0.851 because the illustrative minimum-wage check false-positives on 5 rows where the adversarial prompt omits state/zone/skill. The platform’s 100–0 win-rate chart is a binary judge result, not the task metric (see the model card). UAN and bank account are redacted in the demo and are not part of the numeric-field score.
 
 ## The model vs the rules
 

@@ -127,7 +127,7 @@ def audit_payslip(payslip: Payslip) -> Audit:
         payslip.days_in_month,
         payslip.overtime_hours,
     )
-    actual_ot = line_amount(payslip.earnings, "overtime", "ot")
+    actual_ot = line_amount(payslip.earnings, "overtime")
     if payslip.overtime_hours > 0 and actual_ot < expected_ot - 0.5:
         findings.append(
             Finding(

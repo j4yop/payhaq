@@ -1,6 +1,8 @@
 # Model Card — PayHaq Audit 4B (v0)
 
-> **Status:** training completed on 12 December 2026 (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 3/3 iterations, eval loss `0.0134`). The adapter downloaded cleanly. The platform's `best_win_rate` is `0.0`; the likely cause is an evaluation generation cap below the 980-token gold length, because the platform cap is not exposed. The local MLX eval uses a 1100-token cap. Tuned rows below are pending that run.
+> **Status:** training completed on 12 December 2026 (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 3/3 iterations, eval loss `0.0134`). The adapter downloaded cleanly. The local adversarial eval is complete: **30/30 valid JSON, numeric-field F1 0.988, all-check finding F1 0.851, core six-type finding F1 0.952, clean FP 0.00**. The in-generator and clean-control samples are running.
+>
+> The platform's 100–0 base-vs-adapted chart is a binary judge result, not the task metric. Local rule-engine evaluation shows the adapted model moving adversarial finding F1 from 0.0 (4B proxy) to 0.851 and clean FP from 1.00 to 0.00. The platform judge likely compared natural-language helpfulness rather than the structured extraction; this is reported, not hidden.
 
 ## 1. Model details
 
@@ -49,10 +51,12 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 | Qwen3-4B proxy (clean split) | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 | 1.00 |
 | Qwen3-4B proxy (adversarial) | 0.00 | 0.919 | ₹696.37 | 0.40 | 0.80 | 1.00 |
 | Tuned Qwen3.5-4B (in-generator) | pending | pending | pending | pending | pending | pending |
-| Tuned Qwen3.5-4B (adversarial) | pending | pending | pending | pending | pending | pending |
+| Tuned Qwen3.5-4B (adversarial) | 0.851 | 0.988 | ₹773.21 | 0.80 | 1.00 | 0.00 |
 | Tuned Qwen3.5-4B (clean control) | pending | pending | pending | pending | pending | pending |
 
 **Report the out-of-generator row.** A model that only works on the simulator is a demo, not a release.
+
+**Reading the adversarial row:** all 20 core six-type findings are recovered (PF, ESI, PT, overtime, unauthorised; core F1 0.952). The all-check F1 is 0.851 because the illustrative minimum-wage check fires on 5 rows where the adversarial prompt omits state/zone/skill and the model guesses them; two overtime false positives also remain. The model also invents an employer/state on prompts that omit them. These are admin-field hallucinations, not arithmetic errors; the core rupee findings are exact.
 
 **Local eval protocol:** `mlx-community/Qwen3.5-4B-MLX-4bit` (4-bit) + the PEFT adapter, greedy decoding, `enable_thinking=False`, max 1100 tokens. The Adaption run trained on `togethercomputer/Qwen3.5-4B`; the public `Qwen/Qwen3.5-4B` is used because the Together repo is gated. We assume the two are the same released weights; this is an approximation, not a bit-identical reproduction.
 
@@ -64,11 +68,13 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 - The minimum-wage table is illustrative.
 - TDS is recorded, not fully audited.
 - The model may miss a finding; the rule engine is the arithmetic backstop.
+- On prompts that omit employer/state/zone/skill, the model can invent plausible values. The audit should skip state-specific checks when those fields are not explicit; v0 does not yet do that. This caused 5 illustrative minimum-wage false positives on the adversarial set.
+- Two overtime false positives remain after the rule-engine `"ot"`/"Other Allowances" fix; core six-type recall is 1.00, precision 0.909.
 - Karnataka-only; other states need their own rule pack.
 
 ## 7. Ethical considerations
 
-- **Worker privacy:** redact PAN, UAN, bank account, address; do not store uploads.
+- **Worker privacy:** redact the employee name, UAN, and bank account; PAN/address are not displayed; do not store uploads.
 - **Retaliation:** warn the worker; do not require employer identity; provide a human escalation.
 - **No legal advice:** every output says “audit, not legal advice.”
 - **Human review:** a qualified professional should review before a claim.

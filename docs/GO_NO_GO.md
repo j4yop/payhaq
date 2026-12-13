@@ -29,7 +29,7 @@ The local LLM is **Qwen2.5-0.5B via Ollama**, JSON mode, temperature 0, 5 rows p
 | Local Qwen2.5-0.5B | `test_out` adversarial | **0.20** | **0.25** | **0.00** | ₹696.37 | 0.40 | 0.00 |
 | **Local Qwen3-4B proxy** | `test_in` | **1.00** | **1.00** | **0.286** | ₹0 | 1.00 | **1.00** |
 | **Local Qwen3-4B proxy** | `test_out` adversarial | **0.80** | **0.919** | **0.00** | ₹696.37 | 0.40 | **1.00** |
-| Tuned Qwen3.5-4B | local `test_out` | pending | pending | pending | pending | pending | pending |
+| **Tuned Qwen3.5-4B** | local `test_out` | **1.00** | **0.988** | **0.851** | **₹773.21** | **0.80** | **0.00** |
 
 **Reading the table:**
 
@@ -66,6 +66,6 @@ Run the 4B base + calculator smoke test on Adaption, then launch the first AutoS
 ## 6. Post-training update (13 December)
 
 - The Qwen3.5-4B SFT run **succeeded**: 3/3 iterations, eval loss `0.0134`, 92 steps, adapter downloadable (162 MB).
-- The platform reported `best_win_rate: 0.0`. That number is not used as the primary signal: gold completions run up to 980 tokens, and the platform's serving cap is not exposed. A low cap would truncate every JSON and produce a tie/loss.
+- The platform reported a 100–0 base-vs-adapted win chart (`best_win_rate: 0.0`). That number is not used as the primary signal: it is a binary judge result, and its rubric and generation cap are not exposed. The local rule-engine eval measures the extraction/audit task directly.
 - The local MLX eval (`scripts/eval_tuned_mlx.py`) loads the 4-bit base, attaches the PEFT adapter, generates with a 1100-token cap, and audits with the same rule engine. It reports numeric-field F1, finding F1, rupee MAE, exact total, JSON validity, clean FP, and `pay_date` accuracy.
 - **Decision rule:** if the tuned model beats the regex parser on `test_out` field extraction and reduces clean FP, wire it into the demo as an optional extractor. If it does not, keep the rule engine as the production path and report the measured gap in the model card. Do not claim a win the eval does not show.

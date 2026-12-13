@@ -1,5 +1,6 @@
 from payhaq.formatting import format_inr
 from payhaq.rules.audit import audit_payslip
+from payhaq.schema import Line
 from payhaq.simulator.errors import inject_overtime_not_double, inject_pf_wrong_base
 from payhaq.simulator.payroll import build_payslip
 from payhaq.simulator.profiles import Profile
@@ -52,6 +53,14 @@ def test_overtime_error_is_detected():
     types = {f.error_type for f in audit.findings}
     assert "overtime_not_double" in types
     assert audit.total_underpayment > 0
+
+
+def test_other_allowance_does_not_mask_overtime():
+    payslip = build_payslip(profile())
+    broken, _ = inject_overtime_not_double(payslip)
+    broken.earnings.insert(0, Line("Other Allowances", 1_000.0, "earning"))
+    audit = audit_payslip(broken)
+    assert "overtime_not_double" in {f.error_type for f in audit.findings}
 
 
 def test_overtime_error_does_not_create_secondary_esi_error():
