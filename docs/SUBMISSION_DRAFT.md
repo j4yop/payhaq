@@ -85,9 +85,11 @@ Local rule-engine baseline:
 cd ~/payhaq
 source .venv/bin/activate
 make demo
+
+# Permanent browser demo (no server): https://payhaq-site.vercel.app/app.html
 ```
 
-Public demo: **https://47dd965d32b4f8b8f2.gradio.live** (temporary Gradio share, up to one week; the HF Space is the permanent link).
+Public demo (permanent): **https://payhaq-site.vercel.app/app.html** — the Python rule engine runs locally in the browser via WebAssembly. Full Gradio demo (temporary share): https://47dd965d32b4f8b8f2.gradio.live.
 
 Features:
 
@@ -133,7 +135,7 @@ The full script and the recording tool are in `scripts/record_demo.mjs`.
 | Hugging Face link | `[HF_LINK]` |
 | GitHub | https://github.com/j4yop/payhaq |
 | Social links | `[LINKEDIN_POST]`, `[X_POST]` |
-| Additional URL | https://47dd965d32b4f8b8f2.gradio.live |
+| Additional URL | https://payhaq-site.vercel.app/app.html |
 
 ## 12. Pre-submit checklist
 

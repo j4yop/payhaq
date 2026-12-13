@@ -4,11 +4,11 @@
 
 PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks PF, ESI, professional tax, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look. An illustrative minimum-wage check is available but off by default because a payslip may not carry zone/skill.
 
-**Live demo:** **https://47dd965d32b4f8b8f2.gradio.live** (temporary Gradio share while the project Mac is on). **Landing page:** **https://payhaq.vercel.app**.
+**Live demo (permanent, no install):** **https://payhaq-site.vercel.app/app.html** — the same Python rule engine runs locally in your browser via WebAssembly; no payslip leaves the page. **Landing page:** **https://payhaq-site.vercel.app**. **Full Gradio demo (temporary share, while the project Mac is on):** https://47dd965d32b4f8b8f2.gradio.live.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/j4yop/payhaq)
 
-The one-click Render deploy is the free permanent app host. HF Gradio Spaces now require a PRO subscription; the model adapter is on Hugging Face and the code/data/video are in the GitHub release.
+The browser demo is the permanent public path. A Render one-click deploy is available if you want the full Gradio UI with a server. HF Gradio Spaces now require a PRO subscription; the model adapter is on Hugging Face and the code/data/video are in the GitHub release.
 
 ![PayHaq demo — the PF-error sample reports ₹3,816 owed](docs/demo.png)
 
@@ -24,12 +24,12 @@ Payroll software is built for employers. Employees have almost no tool to audit 
 
 ## What judges can try
 
-1. Open the live demo and keep the **PF-error** sample. Press **Audit payslip**.
+1. Open the **browser demo** and keep the **PF-error** sample. Press **Audit payslip**.
 2. Confirm the finding: PF is `₹6,816.00`, the lawful cap is `₹3,000.00`, so `₹3,816.00` is owed. The table cites the Code on Social Security and the PF ceiling.
 3. Switch to **clean_payslip.json** and **हिंदी** — the audit reports no finding in Hindi.
 4. Scroll to **Tax-break leads**: PF/80C, TDS reconciliation, and NPS visibility, clearly marked as leads, not tax advice.
 5. Download the evidence pack, or paste the text of a synthetic payslip to see the extraction path.
-6. Switch **Extraction engine** to **Tuned Qwen3.5-4B (slow)** to run the released adapter end-to-end. First use loads a 3 GB model and takes ~30–60 s per payslip; the default **Rules (fast)** path is instant. The public CPU Space keeps Rules only.
+6. In the **full Gradio demo**, switch **Extraction engine** to **Tuned Qwen3.5-4B (slow)** to run the released adapter end-to-end. First use loads a 3 GB model and takes ~30–60 s per payslip; the default **Rules (fast)** path is instant. The browser demo and the public CPU Space keep Rules only.
 
 All samples are synthetic. Do not paste real PII.
 

@@ -1,6 +1,7 @@
 # Deploy the PayHaq Demo to Hugging Face Spaces
 
-**Live now (temporary Gradio share):** https://47dd965d32b4f8b8f2.gradio.live
+**Permanent browser demo (Vercel/Pyodide):** https://payhaq-site.vercel.app/app.html
+**Full Gradio demo (temporary share):** https://47dd965d32b4f8b8f2.gradio.live
 The Space is the permanent release link.
 
 The Space is a **Gradio demo of the rule-engine baseline**. The fine-tuned

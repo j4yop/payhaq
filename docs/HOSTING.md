@@ -10,14 +10,18 @@ The app is a normal Gradio/Python process. It binds whatever the host provides:
 
 | Option | URL | Cost | Tuned model? | Credential needed |
 |---|---|---|---|---|
-| **Render** (recommended free) | one-click from the repo | Free tier (sleeps when idle) | No | Render account |
+| Render (full Gradio UI) | one-click from the repo | Free tier (sleeps when idle) | No | Render account |
 | **Hugging Face Spaces** | `https://huggingface.co/spaces/j4yop/payhaq-demo` | **PRO required** (402 on free) | No | HF PRO |
 | Render | `https://payhaq-demo.onrender.com` | Free tier (sleeps when idle) | No | Render account |
 | Railway / Fly.io | custom | Small | No | account |
-| Vercel | landing page only | Free | Never | Vercel login |
+| **Vercel static demo** (live now) | `https://payhaq-site.vercel.app/app.html` | Free | No (rules only) | none |
+| Vercel landing page | `https://payhaq-site.vercel.app` | Free | Never | none |
 
-The tuned 4B extractor needs Apple Silicon/MLX or a GPU, so the permanent public
-deploy runs the deterministic rule engine. The adapter is released on Hugging Face
+The **permanent** public demo is the Vercel/Pyodide build: the Python rule engine
+runs client-side, so there is no server to sleep or expire. The full Gradio UI
+(Hindi summary, evidence pack, tuned-model toggle) needs a server; Render is the
+free option. The tuned 4B extractor needs Apple Silicon/MLX or a GPU, so no
+free CPU host runs it. The adapter is released on Hugging Face
 and in the GitHub release.
 
 ## 1. Hugging Face Space (recommended)

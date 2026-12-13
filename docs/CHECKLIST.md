@@ -4,23 +4,26 @@
 
 | Stage | Status | Evidence |
 |---|---|---|
-| 0 — Repo, env, credits | **Done** | Private repo `j4yop/payhaq`; CI green; 51 tests; Adaption key authenticated; AdaptYourWorld voucher made the run free. |
+| 0 — Repo, env, credits | **Done** | Public repo `j4yop/payhaq`; CI green; 54 tests; Adaption key authenticated; AdaptYourWorld voucher made the run free. |
 | 1 — Rule pack + gold cases | **Done** | `src/payhaq/rules/`, 20 deterministic gold cases, 5 hand-computed spot checks, `docs/RULES.md`. |
 | 2 — Dataset | **Done** | 2,000 train rows (1,400 standard + 300 independent + 300 noisy), 250 dev, 250 `test_in`, 30 adversarial `test_out`, 200 clean controls. 0 validation errors, 0 prompt overlap. `docs/DATA_CARD.md`. |
-| 3 — Gate | **Done — GO** | 4B proxy: field F1 1.00 clean / 0.919 adversarial; finding F1 0.286 / 0.0; clean FP 1.00. The fine-tune has a real job. `docs/GO_NO_GO.md`. |
+| 3 — Gate | **Done — GO** | 4B proxy: numeric-field F1 1.00 clean / 0.919 adversarial; finding F1 0.286 / 0.0; clean FP 1.00. The fine-tune has a real job. `docs/GO_NO_GO.md`. |
 | 4 — SFT run | **Done** | Qwen3.5-4B, LoRA r32/α64, 4 epochs, 3/3 AutoScientist iterations, eval loss `0.0134`. Run `f21521c0-38b7-4ef2-bc94-e98b316726de`; dataset `148b5747-96cf-4fbc-9824-4b17c85080c9`; adapter downloaded (162 MB). |
 | 4 — Tuned eval | **Done** | `test_out` 30/30 valid JSON; numeric-field F1 0.988; finding F1 0.952; MAE ₹3.56; exact total 0.933; clean FP 0.00; pay_date 0.867. `test_in` finding F1 1.00; clean control 0 FP. Rule-engine `"ot"`/“Other Allowances” bug fixed; minimum-wage check made opt-in. |
-| 5 — Demo | **Done** | Live public demo: https://47dd965d32b4f8b8f2.gradio.live. Paste or sample, PII redaction, findings table, ask-HR letter, evidence pack, Hindi toggle. 3 samples. |
-| 6 — Release | **Blocked on credentials** | HF Space bundle builds and runs locally (`artifacts/space`). Upload needs `HF_TOKEN`. Kaggle release needs `KAGGLE_USERNAME` / `KAGGLE_KEY`. GitHub repo is private until submission. |
-| 7 — Submit | **Pending** | Idea description, 34.6-second video, final links, HackCulture form. |
+| 5 — Demo | **Done** | Permanent browser demo: https://payhaq-site.vercel.app/app.html (Pyodide, no server). Full Gradio demo: https://47dd965d32b4f8b8f2.gradio.live (temporary). |
+| 6 — Release | **Partial** | HF adapter public: https://huggingface.co/j4yop/payhaq-audit-4b. GitHub repo and release v0.1.0 public (adapter, dataset, video). Permanent browser demo: https://payhaq-site.vercel.app/app.html. Kaggle still needs `KAGGLE_USERNAME` / `KAGGLE_KEY`; a full Gradio server host is optional (Render one-click or HF PRO). |
+| 7 — Submit | **Pending** | Idea description and 34.6-second video are ready; final links, logged-out check, HackCulture form. |
 
 ## What is left
 
 - [x] Finish the in-generator/clean tuned rows and add the platform 100–0 caveat.
-- [ ] Wire the tuned extraction into the demo if it beats the regex parser on `test_out`; otherwise keep the rule engine and narrow the claim.
-- [ ] Upload the HF Space (token) and the model/dataset (HF + Kaggle credentials).
+- [x] Wire the tuned extraction into the full Gradio demo as an optional toggle.
+- [x] Upload the HF adapter and publish the permanent browser demo.
+- [ ] Kaggle release (needs keys; optional if the form accepts HF + GitHub).
+- [ ] Optional: full Gradio server host (Render one-click, or HF PRO for a Space).
 - [x] Record the 34.6-second video and attach it to the GitHub release.
-- [ ] Replace placeholders in `docs/SUBMISSION_DRAFT.md`, verify every link logged out, make the repo public, submit.
+- [x] Make the GitHub repo public.
+- [ ] Replace any remaining placeholders, verify every link logged out, submit, screenshot confirmation.
 
 ## Non-negotiables
 
