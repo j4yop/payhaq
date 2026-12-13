@@ -63,6 +63,16 @@ def test_other_allowance_does_not_mask_overtime():
     assert "overtime_not_double" in {f.error_type for f in audit.findings}
 
 
+def test_ot_label_is_detected():
+    payslip = build_payslip(profile())
+    broken, _ = inject_overtime_not_double(payslip)
+    for line in broken.earnings:
+        if "overtime" in line.label.lower():
+            line.label = "OT Pay"
+    audit = audit_payslip(broken)
+    assert "overtime_not_double" in {f.error_type for f in audit.findings}
+
+
 def test_overtime_error_does_not_create_secondary_esi_error():
     low_wage = Profile(
         name="Meena",

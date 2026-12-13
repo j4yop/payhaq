@@ -8,8 +8,10 @@ the arithmetic and the statutory limits.
 
 from __future__ import annotations
 
+import re
+
 from ..formatting import format_inr
-from ..schema import Audit, Finding, Payslip, line_amount
+from ..schema import Audit, Finding, Line, Payslip, line_amount
 from .esi import employee_esi, esi_applicable
 from .form_v import missing_form_v_fields
 from .minimum_wage import minimum_wage_check
@@ -33,6 +35,16 @@ def _month_from_pay_month(pay_month: str) -> int:
         return int(pay_month.split("-")[1])
     except (IndexError, ValueError):
         return 1
+
+
+def _overtime_amount(lines: list[Line]) -> float:
+    """Match "Overtime" or a standalone "OT", never "Other Allowances"."""
+
+    for line in lines:
+        label = line.label.lower()
+        if "overtime" in label or re.search(r"\bot\b", label):
+            return float(line.amount)
+    return 0.0
 
 
 def audit_payslip(payslip: Payslip) -> Audit:
@@ -127,7 +139,7 @@ def audit_payslip(payslip: Payslip) -> Audit:
         payslip.days_in_month,
         payslip.overtime_hours,
     )
-    actual_ot = line_amount(payslip.earnings, "overtime")
+    actual_ot = _overtime_amount(payslip.earnings)
     if payslip.overtime_hours > 0 and actual_ot < expected_ot - 0.5:
         findings.append(
             Finding(
