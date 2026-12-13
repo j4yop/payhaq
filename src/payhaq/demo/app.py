@@ -245,12 +245,18 @@ def main() -> None:
                 label="Summary / letter language",
             )
         extractor_choices = ["Rules (fast)"]
-        if tuned_available():
+        has_tuned = tuned_available()
+        if has_tuned:
             extractor_choices.append("Tuned Qwen3.5-4B (slow)")
         extractor = gr.Radio(
             choices=extractor_choices,
             value="Rules (fast)",
             label="Extraction engine",
+            info=(
+                "Tuned loads a 3 GB model; first run takes ~30–60 s. Rules are instant."
+                if has_tuned
+                else "Deterministic rules; instant."
+            ),
         )
         pasted = gr.Textbox(
             label="Or paste a payslip (optional)",
