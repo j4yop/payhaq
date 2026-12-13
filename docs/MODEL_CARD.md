@@ -21,7 +21,7 @@
 | Run status | `succeeded`, 3/3 iterations, eval loss `0.0134`, 92 steps |
 | Adapter | 162 MB PEFT LoRA (`artifacts/best-checkpoint`) |
 | Artifact check | Website archive `adaption_qwen3_5_4b_train_f21521c0.tgz` is SHA-256-identical to the downloaded checkpoint |
-| Platform win rate | `0.0` — likely an eval artifact: gold completions run up to 980 tokens, and the platform's serving cap is not exposed. Local eval uses 1100 tokens. |
+| Platform win rate | base 100 / adapted 0 (binary judge); see §5 |
 | Language | English training; Hindi UI localization only |
 | License | Adapter: Apache-2.0 (inherits the base model); code: MIT |
 
@@ -62,6 +62,12 @@ PayHaq reads an Indian payslip, extracts the fields, and localizes payroll error
 **Local eval protocol:** `mlx-community/Qwen3.5-4B-MLX-4bit` (4-bit) + the PEFT adapter, greedy decoding, `enable_thinking=False`, max 1100 tokens. The Adaption run trained on `togethercomputer/Qwen3.5-4B`; the public `Qwen/Qwen3.5-4B` is used because the Together repo is gated. We assume the two are the same released weights; this is an approximation, not a bit-identical reproduction.
 
 **Sample sizes:** the tuned in-generator and clean-control rows are stratified samples; the 30-row adversarial set is run in full. Baseline rows are full splits. Small samples mean the tuned numbers are a signal, not a precise estimate.
+
+### Platform win rate
+
+Adaption's AutoScientist dashboard shows **base 100, adapted 0** for this run. That is the platform's binary judge, not the rule-engine task metric. The judge's rubric and generation cap are not exposed, and the platform's generations were not downloadable with the adapter. We report the chart rather than omit it.
+
+The local eval uses the same adapter, the same test rows, and the actual extraction + audit task. It shows the opposite direction: adversarial finding F1 0.00 → 0.851, clean FP 1.00 → 0.00, numeric-field F1 0.919 → 0.988. The most likely explanations for the platform result are (a) the judge rewards free-form helpfulness over structured JSON, (b) a generation cap truncates the ~980-token gold JSON, or (c) the judge compares outputs that were never parsed. We cannot confirm which without the platform's eval data.
 
 ## 6. Limitations
 
