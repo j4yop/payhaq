@@ -105,11 +105,11 @@ Features:
 - Hugging Face: `[HF_LINK]`
 - Kaggle: `[KAGGLE_LINK]`
 - GitHub: https://github.com/j4yop/payhaq
-- 90-second video: `[VIDEO_LINK]`
+- Demo video: `artifacts/payhaq-demo.mp4` (GitHub release asset)
 
 ## 10. Demo video
 
-**Cut:** 31.8 seconds, 1280×800, voiceover (Tara, en-IN). The file is
+**Cut:** 34.6 seconds, 1280×800, voiceover (Tara, en-IN). The file is
 `artifacts/video/payhaq-demo.mp4`; upload it as a GitHub release asset or a
 public video link at submission.
 
@@ -141,7 +141,7 @@ The full script and the recording tool are in `scripts/record_demo.mjs`.
 - [ ] HF model card public, weights available.
 - [ ] Kaggle model/dataset public.
 - [ ] Demo Space public, tested logged out.
-- [ ] 90-second video uploaded.
+- [x] Demo video produced (34.6 s) and attached to the GitHub release.
 - [ ] Idea description final; out-of-generator gap reported.
 - [ ] No secrets, real payslips, or unredacted PII in the repo.
 - [ ] Submitted by **16 December 2026**.

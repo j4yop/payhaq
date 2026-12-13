@@ -1,6 +1,6 @@
 # Model Card — PayHaq Audit 4B (v0)
 
-> **Status:** training completed on 12 December 2026 (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 3/3 iterations, eval loss `0.0134`). The adapter downloaded cleanly. The local adversarial eval is complete: **30/30 valid JSON, numeric-field F1 0.988, finding F1 0.952, rupee MAE ₹3.56, exact total 0.933, clean FP 0.00**. The in-generator and clean-control samples are running.
+> **Status:** training completed on 12 December 2026 (run `f21521c0-38b7-4ef2-bc94-e98b316726de`, 3/3 iterations, eval loss `0.0134`). The adapter downloaded cleanly. The local adversarial eval is complete: **30/30 valid JSON, numeric-field F1 0.988, finding F1 0.952, rupee MAE ₹3.56, exact total 0.933, clean FP 0.00**. In-generator (35 rows) finding F1 1.00 and the clean control (34 rows) 0 false positives.
 >
 > The platform's 100–0 base-vs-adapted chart is a binary judge result, not the task metric. Local rule-engine evaluation shows the adapted model moving adversarial finding F1 from 0.0 (4B proxy) to 0.952, exact total from 0.40 to 0.933, and clean FP from 1.00 to 0.00. The platform judge likely compared natural-language helpfulness rather than the structured extraction; this is reported, not hidden.
 

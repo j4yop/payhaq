@@ -26,30 +26,30 @@ const outDir = process.argv[3] || "artifacts/video";
   const video = page.video();
 
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(2500);
 
   // Show the PF finding.
   await page.evaluate(() => window.scrollTo({ top: 760, behavior: "smooth" }));
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(2800);
   await page.evaluate(() => window.scrollTo({ top: 1050, behavior: "smooth" }));
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(2000);
 
   // Show the letter and evidence pack.
   await page.evaluate(() => window.scrollTo({ top: 1450, behavior: "smooth" }));
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(2400);
   await page.evaluate(() => window.scrollTo({ top: 1900, behavior: "smooth" }));
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(2000);
 
   // Clean payslip in Hindi: no finding.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1200);
   await page.getByRole("combobox", { name: "Sample payslip" }).click();
   await page.getByRole("option", { name: "clean_payslip.json" }).click();
   await page.getByText("हिंदी", { exact: true }).click();
   await page.getByRole("button", { name: "Audit payslip" }).click();
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(2000);
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "smooth" }));
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(2800);
 
   const videoPath = await video.path();
   await context.close();

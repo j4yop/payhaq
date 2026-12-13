@@ -11,7 +11,7 @@ exact rupee delta, the rule citation, and an ask-HR letter.
 |---|---|
 | `payhaq-audit-4b-lora-v0.1.0.tar.gz` | PEFT LoRA adapter for Qwen3.5-4B, model card, data card, eval script, training metadata |
 | `payhaq-dataset-v0.tar.gz` | 2,000 train rows, 250 dev, 250 in-generator test, 30 adversarial test, 200 clean controls |
-| `payhaq-demo.mp4` | 31.8-second demo with voiceover |
+| `payhaq-demo.mp4` | 34.6-second demo with voiceover |
 
 ## Design
 

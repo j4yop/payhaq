@@ -197,7 +197,7 @@ gh repo view j4yop/payhaq --web
 - [ ] Add the **evidence pack**: audit table + citations + "ask HR" letter + deadline.
 - [ ] Add a **clean-payslip** verification mode.
 - [ ] Test logged out on a phone-sized screen; latency < 15s.
-- [ ] Record a 90-second video: problem → upload → finding → letter → release.
+- [x] Record a 34.6-second video: problem → paste → finding → letter → release.
 
 **Deliverables:** Gradio app, 3 samples, video, demo script.
 

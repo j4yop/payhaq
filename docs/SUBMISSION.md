@@ -34,7 +34,7 @@ One submission only; no edits after submission.
 >
 > **Stack:** synthetic payroll simulator, deterministic audit engine, Qwen3.5-4B LoRA SFT (3 AutoScientist iterations), Gradio demo, Hugging Face + Kaggle release.
 >
-> **Links:** [Hugging Face] · [Kaggle] · [GitHub] · [Demo] · [31.8-second video]
+> **Links:** [Hugging Face] · [Kaggle] · [GitHub] · [Demo] · [34.6-second video]
 >
 > **Disclaimer:** PayHaq is an audit assistant, not legal or tax advice. Karnataka-first; verify the current notification.
 
@@ -42,7 +42,7 @@ One submission only; no edits after submission.
 
 ## 3. Demo video
 
-**Cut:** 31.8 seconds, 1280×800, English voiceover (Tara, en-IN).
+**Cut:** 34.6 seconds, 1280×800, English voiceover (Tara, en-IN).
 File: `artifacts/video/payhaq-demo.mp4`.
 
 | Time | Shot | Voiceover |
