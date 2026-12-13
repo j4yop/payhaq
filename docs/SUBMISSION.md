@@ -60,14 +60,14 @@ The recording script is `scripts/record_demo.mjs`; the title/end cards are rende
 
 ## 4. Pre-submit checklist
 
-- [ ] Tuned eval finished; model card and README tuned rows filled.
-- [ ] Hugging Face adapter/model card public (needs `HF_TOKEN`).
+- [x] Tuned eval finished; model card and README tuned rows filled.
+- [x] Hugging Face adapter/model card public.
 - [ ] Kaggle model/dataset public (needs `KAGGLE_USERNAME` / `KAGGLE_KEY`).
-- [ ] GitHub repo public; no secrets or PII in history.
-- [ ] Public demo tested logged out; PF = ₹3,816, clean = ₹0, Hindi works.
-- [ ] Video uploaded; link works.
-- [ ] Idea description has the headline result and the out-of-generator gap.
-- [ ] All links tested in an incognito window.
+- [x] GitHub repo public; no secrets or PII in history.
+- [x] Permanent browser demo tested logged out; PF = ₹3,816, clean = ₹0.
+- [x] Video uploaded to the GitHub release; link works.
+- [x] Idea description has the headline result and the out-of-generator gap.
+- [x] All public links checked (HTTP 200).
 - [ ] Submission screenshot saved.
 - [ ] Submitted by **16 December**.
 

@@ -141,13 +141,13 @@ The full script and the recording tool are in `scripts/record_demo.mjs`.
 
 ## 12. Pre-submit checklist
 
-- [ ] Tuned eval table filled.
-- [ ] HF model card public, weights available.
+- [x] Tuned eval table filled.
+- [x] HF model card public, weights available.
 - [ ] Kaggle model/dataset public.
-- [ ] Demo Space public, tested logged out.
+- [x] Browser demo public and tested logged out.
 - [x] Demo video produced (34.6 s) and attached to the GitHub release.
-- [ ] Idea description final; out-of-generator gap reported.
-- [ ] No secrets, real payslips, or unredacted PII in the repo.
+- [x] Idea description final; out-of-generator gap reported.
+- [x] No secrets, real payslips, or unredacted PII in the repo.
 - [ ] Submitted by **16 December 2026**.
 
 ## 13. Disclaimer
