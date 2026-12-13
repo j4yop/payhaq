@@ -10,7 +10,8 @@ The app is a normal Gradio/Python process. It binds whatever the host provides:
 
 | Option | URL | Cost | Tuned model? | Credential needed |
 |---|---|---|---|---|
-| **Hugging Face Spaces** (recommended) | `https://huggingface.co/spaces/j4yop/payhaq-demo` | Free | No (CPU Space runs rules) | `HF_TOKEN` |
+| **Render** (recommended free) | one-click from the repo | Free tier (sleeps when idle) | No | Render account |
+| **Hugging Face Spaces** | `https://huggingface.co/spaces/j4yop/payhaq-demo` | **PRO required** (402 on free) | No | HF PRO |
 | Render | `https://payhaq-demo.onrender.com` | Free tier (sleeps when idle) | No | Render account |
 | Railway / Fly.io | custom | Small | No | account |
 | Vercel | landing page only | Free | Never | Vercel login |
@@ -50,14 +51,13 @@ PY
 The Space builds `artifacts/space` (app, package, samples). It does not include the
 3 GB model.
 
-## 2. Render
+## 2. Render (free permanent app)
 
-The repo has a `render.yaml` blueprint.
+The repo has a `render.yaml` blueprint and a one-click button in the README:
 
-```bash
-# push the repo, then in the Render dashboard:
-# New → Blueprint → select j4yop/payhaq
-```
+**https://render.com/deploy?repo=https://github.com/j4yop/payhaq**
+
+Sign in to Render, approve the Blueprint, and it builds `pip install -e ".[demo]"` and starts `python -m payhaq.demo.app`. The free instance sleeps after idle; the first request takes ~30–60 s to wake.
 
 Or create a Web Service manually with:
 

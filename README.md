@@ -4,7 +4,11 @@
 
 PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks PF, ESI, professional tax, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look. An illustrative minimum-wage check is available but off by default because a payslip may not carry zone/skill.
 
-**Live demo:** **https://47dd965d32b4f8b8f2.gradio.live** (temporary Gradio share; the HF Space is the permanent link at release). Pick the PF-error sample and press **Audit payslip**.
+**Live demo:** **https://47dd965d32b4f8b8f2.gradio.live** (temporary Gradio share while the project Mac is on). **Landing page:** **https://payhaq.vercel.app**.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/j4yop/payhaq)
+
+The one-click Render deploy is the free permanent app host. HF Gradio Spaces now require a PRO subscription; the model adapter is on Hugging Face and the code/data/video are in the GitHub release.
 
 ![PayHaq demo — the PF-error sample reports ₹3,816 owed](docs/demo.png)
 
