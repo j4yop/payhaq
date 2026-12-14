@@ -91,7 +91,7 @@ python scripts/build_space.py
 # then upload artifacts/space to the Space repo; see docs/DEPLOY.md
 ```
 
-Kaggle is the remaining credential gap. If it stays unavailable, submit the HF + GitHub + demo links and state the Kaggle release as pending rather than inventing a link.
+Kaggle is the remaining credential gap. The release is staged; with keys, run `python scripts/publish_kaggle.py --execute` (see `docs/KAGGLE.md`). If it stays unavailable, submit the HF + GitHub + demo links and state the Kaggle release as pending rather than inventing a link.
 
 ---
 

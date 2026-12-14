@@ -2,152 +2,370 @@
 
 **Your payslip owes you.**
 
-PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks PF, ESI, professional tax, overtime, and Form V — and returns the exact rupees owed, the rule that applies, and an “ask HR” letter. It also surfaces TDS and tax-break items that need a second look. An illustrative minimum-wage check is available but off by default because a payslip may not carry zone/skill.
+PayHaq is an India-first payslip auditor. Paste an Indian payslip; PayHaq checks
+PF, ESI, professional tax, overtime, and Form V, and returns the exact rupees
+owed, the rule that applies, an ask-HR letter, and a downloadable evidence pack.
+It also surfaces TDS and tax-break leads for a second look.
 
-**Live demo (permanent, no install):** **https://payhaq-web.vercel.app/app.html** — the same Python rule engine runs locally in your browser via WebAssembly; no payslip leaves the page. **Landing page:** **https://payhaq-web.vercel.app**. **Full Gradio demo (temporary share, while the project Mac is on):** https://74f1c825d583311576.gradio.live.
+- **Permanent browser demo:** https://payhaq-web.vercel.app/app.html
+- **Landing page:** https://payhaq-web.vercel.app
+- **Hugging Face model:** https://huggingface.co/j4yop/payhaq-audit-4b
+- **GitHub release:** https://github.com/j4yop/payhaq/releases/tag/v0.1.0
+- **Full Gradio demo:** https://74f1c825d583311576.gradio.live (temporary share; the browser demo is permanent)
+- **Demo video:** https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/j4yop/payhaq)
-
-The browser demo is the permanent public path. A Render one-click deploy is available if you want the full Gradio UI with a server. HF Gradio Spaces now require a PRO subscription; the model adapter is on Hugging Face and the code/data/video are in the GitHub release.
-
-![PayHaq demo — the PF-error sample reports ₹3,816 owed](docs/demo.png)
-
-> **Status (13 Dec 2026):** Qwen3.5-4B SFT **completed** on Adaption — 3/3 iterations, eval loss `0.0134`, adapter downloaded. The platform's 100–0 base-vs-adapted chart is a binary judge result, not the task metric; its rubric and generation cap are not exposed. The local rule-engine eval is the primary evidence: adversarial 30/30 valid JSON, numeric-field F1 0.988, finding F1 0.952, MAE ₹3.56, exact total 0.933, clean FP 0.00; in-generator finding F1 1.00 and clean control 0 false positives. The Stage 3 gate remains the honest baseline: the 4B proxy extracts numeric fields well (numeric-field F1 1.00 clean / 0.919 adversarial) but misses `pay_date` (clean FP 1.00), so the rule engine stays the arithmetic backstop. The live demo already supports pasted payslips, PII redaction, evidence-pack download, and a Hindi summary toggle.
+![PayHaq browser audit: the PF-error sample reports ₹3,816 owed](docs/demo.png)
 
 ---
 
-## Why
+## The problem
 
-Indian payslips are hard to verify. Workers cannot easily check whether PF was calculated on the right base, whether ESI should have been deducted, whether professional tax used the correct state slab, whether the TDS needs reconciliation with Form 26AS/AIS, whether overtime was paid at twice the ordinary rate, or whether the basic/DA structure complies with the Code on Wages.
+Indian payslips are hard to verify. A worker cannot easily check whether:
 
-Payroll software is built for employers. Employees have almost no tool to audit their own payslip. PayHaq is the employee-side audit.
+- PF was calculated on basic + DA and capped at ₹25,000, or on the wrong base.
+- ESI should have been deducted at all (gross ceiling) or at the right rate.
+- Professional tax matches the Karnataka slab for that month.
+- Overtime was paid at twice the ordinary rate, not 1×.
+- The wage slip contains the mandatory Form V fields.
+- A deduction is actually authorised by law.
 
-## What judges can try
+Payroll software is built for employers. Employees have almost no audit tool,
+and legal aid is manual. The Code on Wages universalises rights, but enforcement
+is complaint-driven: the worker has to notice the error first. That is the gap
+PayHaq closes.
 
-1. Open the **browser demo** and keep the **PF-error** sample. Press **Audit payslip**.
-2. Confirm the finding: PF is `₹6,816.00`, the lawful cap is `₹3,000.00`, so `₹3,816.00` is owed. The table cites the Code on Social Security and the PF ceiling.
-3. In the **full Gradio demo**, switch to **clean_payslip.json** and **हिंदी** — the audit reports no finding in Hindi.
-4. In the **full Gradio demo**, scroll to **Tax-break leads**: PF/80C, TDS reconciliation, and NPS visibility, clearly marked as leads, not tax advice.
-5. In the **full Gradio demo**, download the evidence pack. In either demo, paste the text of a synthetic payslip to see the extraction path.
-6. In the **full Gradio demo**, switch **Extraction engine** to **Tuned Qwen3.5-4B (slow)** to run the released adapter end-to-end. First use loads a 3 GB model and takes ~30–60 s per payslip; the default **Rules (fast)** path is instant. The browser demo and the public CPU Space keep Rules only.
+## The solution
+
+**One payslip in. A defensible audit out.**
+
+PayHaq splits the job into two parts:
+
+1. **The model reads.** A fine-tuned Qwen3.5-4B LoRA adapter turns a payslip
+   into a structured `Payslip` record: employee/employer fields, earnings,
+   deductions, employer contributions, gross, net, dates, days, overtime, state,
+   zone, and skill category.
+2. **The rule engine decides.** A deterministic Python engine recomputes PF, ESI,
+   professional tax, overtime, and Form V from that record, compares expected
+   with actual, and returns the rupee delta and the rule citation.
+
+The model is never asked to do arithmetic it cannot verify. The rule engine is
+never asked to read a messy layout. Every finding is traceable to a line on the
+payslip and a rule in the pack.
+
+The output is built for action: a finding ledger, a total, an ask-HR letter, an
+evidence pack, and tax-break leads. The permanent browser demo runs the same
+Python parser and rule engine locally via WebAssembly, so a judge can try it
+without an account and without a server. The full Gradio app adds the Hindi
+summary, the evidence pack, and an optional tuned-model extractor.
+
+## Try it in 60 seconds
+
+1. Open **https://payhaq-web.vercel.app/app.html**.
+2. Keep the **PF error** sample and press **Audit payslip**.
+3. Confirm the ledger: PF deducted `₹6,816.00`, lawful PF `₹3,000.00`, so
+   **₹3,816.00** is owed. The rule is the Code on Social Security, 2020 and the
+   PF ceiling.
+4. Switch to the clean sample: **₹0.00**, no findings. Switch to overtime:
+   **₹1,100.00** owed.
+5. In the full Gradio demo, switch to **हिंदी**, scroll to **Tax-break leads**,
+   download the evidence pack, or choose **Tuned Qwen3.5-4B (slow)** to run the
+   released adapter end-to-end.
 
 All samples are synthetic. Do not paste real PII.
 
-## Quickstart
+## Features
 
-```bash
-# 1. Install (Python 3.12+)
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+- **PF audit** — 12% of basic + DA, capped at ₹25,000 unless both sides opted
+  higher; flags PF charged on gross or above the ceiling.
+- **ESI audit** — employee ESI only where gross is within the ceiling; flags
+  deductions above it and wrong rates.
+- **Karnataka professional tax** — state slab for the month and gross, including
+  the February adjustment.
+- **Overtime** — twice the ordinary hourly rate, derived from basic + DA over
+  paid days; catches 1× or missing overtime. Matches "Overtime" or a standalone
+  "OT", never "Other Allowances".
+- **Unauthorised deductions** — a narrow allow-list for fines, tools, deposits,
+  and uniforms.
+- **Form V completeness** — the wage-slip fields an employee needs to verify pay;
+  a compliance finding with a zero rupee delta.
+- **Tax-break leads** — PF/80C, TDS/26AS reconciliation, and NPS visibility,
+  clearly marked as leads, not tax advice.
+- **Evidence pack + ask-HR letter** — a shareable Markdown pack and a letter that
+  cites each finding and the amount.
+- **Privacy by default** — the browser demo never uploads a payslip; the Gradio
+  demo redacts the employee name, UAN, and bank account. Use synthetic samples.
+- **Two demos** — a permanent, serverless browser audit and a full Gradio app
+  with Hindi, evidence, and the optional tuned extractor.
 
-# 2. Run the tests
-pytest -q
+## How we used Adaption
 
-# 3. Generate a small synthetic dataset
-python scripts/generate_dataset.py --rows 50 --out data/demo.jsonl
+PayHaq was trained and evaluated on Adaption's stack. The run is reproducible
+from the IDs below.
 
-# 4. Generate the three demo samples
-python scripts/make_samples.py
+| Item | Value |
+|---|---|
+| Dataset | `148b5747-96cf-4fbc-9824-4b17c85080c9` — 2,000 synthetic Karnataka payslips |
+| Upload mode | Raw `prompt` / `completion`; exact structured-JSON completions |
+| AutoScientist run | `f21521c0-38b7-4ef2-bc94-e98b316726de` |
+| Base model | `Qwen/Qwen3.5-4B` |
+| Method | SFT (instruction), LoRA |
+| Iterations | 3 / 3 |
+| Epochs | 4 |
+| LoRA | rank 32, alpha 64, dropout 0, q/k/v/o + gate/up/down projections |
+| Optimizer | lr `1e-5`, cosine schedule, warmup `0.08`, batch `max` |
+| Result | 92 steps, final train loss `0.0178`, **eval loss `0.0134`** |
+| Adapter | 162 MB PEFT LoRA, released on Hugging Face |
+| Cost | **0 credits** with the AdaptYourWorld voucher |
 
-# 5. Audit a sample with the rule engine
-python -m payhaq.cli audit samples/pf_error_payslip.json
+**Adaptive Data.** The dataset was uploaded through the Adaption dataset API in
+raw mode. We deliberately did not call `datasets.adapt`: the completion is a
+deterministic JSON object, and adaptation would rewrite it and destroy the exact
+labels. The raw upload is the correct Adaptive Data path for an extraction
+target with exact labels.
 
-# 6. Launch the demo (requires the demo extra)
-pip install -e ".[demo]"
-python -m payhaq.demo.app
+**AutoScientist.** The run trained three iterations and selected the best LoRA
+hyperparameters shown above. The adapter downloaded from the run is
+byte-identical (SHA-256) to the archive the Adaption website exposes.
+
+**Visualize / Measure.** The run's Measure dashboard is the available
+visualization surface for this run. We inspected train loss, validation loss,
+learning rate, and gradient norm, and exported the training state. The curves below are generated from that export:
+`docs/adaption-training.svg` and `docs/dataset-coverage.svg`. The loss falls
+from `0.262` at step 1 to `0.0178` at step 92, with validation loss `0.0134`.
+
+![Adaption training loss for Qwen3.5-4B LoRA SFT](docs/adaption-training.svg)
+
+![Training set coverage by error type](docs/dataset-coverage.svg)
+
+**The platform's 100–0 chart.** Adaption's AutoScientist dashboard reports
+base `100`, adapted `0` on its binary judge. We report it rather than hide it;
+its rubric and generation cap are not exposed. It conflicts with the task
+metrics in the next section. The local evaluation uses the same adapter, the
+actual extraction + rule-engine task, and the full 30-row adversarial set. That
+is the primary evidence; the dashboard chart is a platform artifact.
+
+<details>
+<summary>Adaption AutoScientist win-rate chart (base 100, adapted 0)</summary>
+
+![Adaption AutoScientist win rate: base 100, adapted 0](docs/adaption-win-rates.png)
+
+</details>
+
+We did **not** use DPO (12,000 preference pairs is outside the budget), Expand
+(no Hindi training rows in v0), or Invent (our simulator produces exact labels
+and exact rupee deltas; an LLM-generated dataset would be less auditable).
+
+## Architecture
+
+```text
+                    Payslip text / sample
+                             │
+                             ▼
+        ┌────────────────────────────────────────┐
+        │ Extractor                              │
+        │ Qwen3.5-4B LoRA (tuned)                │
+        │ or deterministic regex parser          │
+        └──────────────────┬─────────────────────┘
+                           │ validated Payslip JSON
+                           ▼
+        ┌────────────────────────────────────────┐
+        │ Deterministic rule engine               │
+        │ PF · ESI · PT · OT · Form V             │
+        │ optional illustrative minimum wage      │
+        └──────────────────┬─────────────────────┘
+                           │ findings + exact rupee delta + rule
+                           ▼
+        ┌────────────────────────────────────────┐
+        │ Audit output                            │
+        │ total · ledger · ask-HR letter          │
+        │ evidence pack · tax-break leads         │
+        └────────────────────────────────────────┘
 ```
 
-## Repository layout
+**Surfaces**
+
+- **Browser demo** (`web/app.html`): Pyodide loads the `payhaq` package, so the
+  parser and rule engine run client-side. No server is involved. This is the
+  permanent judge-facing demo.
+- **Full Gradio demo** (`src/payhaq/demo/app.py`): server-side; adds Hindi,
+  evidence pack, tax leads, and an optional MLX tuned extractor. The public
+  share is temporary; run it locally with `python -m payhaq.demo.app`.
+- **Local tuned eval** (`scripts/eval_tuned_mlx.py`): loads the 4-bit MLX base,
+  attaches the PEFT adapter as MLX LoRA, generates JSON, and audits it with the
+  same rule engine.
+
+**Repository map**
 
 ```text
 payhaq/
-├── docs/                  # workflow, rules, eval, architecture, cards
-├── research/              # the deep research, council report, naming record
 ├── src/payhaq/
-│   ├── schema.py          # Payslip / Finding / Audit dataclasses
-│   ├── rules/             # PF, ESI, PT, overtime, Form V, optional min wage, audit
-│   ├── simulator/         # payroll simulator, error injector, renderer, dataset
-│   ├── eval/              # metrics and eval harness
-│   └── demo/              # Gradio demo
-├── scripts/               # dataset, samples, training, publishing
-├── samples/               # three inspectable payslips
-├── tests/                 # rule-engine and simulator tests
-├── data/                  # generated datasets (gitignored)
-├── artifacts/             # checkpoints, reports (gitignored)
-└── .github/               # CI and issue templates
+│   ├── schema.py            # Payslip / Line / Finding / Audit
+│   ├── rules/               # PF, ESI, PT, overtime, Form V, optional min wage
+│   ├── simulator/           # payroll simulator, error injector, renderers
+│   ├── baseline/            # regex parser + Ollama smoke harness
+│   ├── eval/                # metrics + MLX adapter helpers
+│   └── demo/                # Gradio app, redaction, letter, evidence, tax leads
+├── web/                     # permanent Vercel landing + Pyodide audit + fonts
+├── scripts/                 # data, training, eval, HF/Kaggle publishing
+├── tests/                   # 54 tests across rules, parser, simulator, demo
+├── docs/                    # data/model cards, eval, rules, runbook, hosting
+├── Dockerfile, render.yaml  # optional full-Gradio hosting
+└── PRODUCT.md               # product truth for the design system
 ```
 
-## The build workflow
+## Evaluation
 
-The stage-wise plan is in [`docs/WORKFLOW.md`](docs/WORKFLOW.md). The short version:
+### Protocol
 
-| Stage | Goal | Gate |
-|---|---|---|
-| **0** | Repo, accounts, credits, local env | `pytest` green |
-| **1** | Rule pack, schema, 20 gold payslips | 20/20 hand-checked |
-| **2** | Simulator, 2,000 rows, out-of-generator, clean controls | Data card complete |
-| **3** | Base model + calculator baseline | **Go/no-go:** if base+tool F1 ≥ 0.75, pivot or narrow |
-| **4** | AutoScientist SFT, 3 iterations, eval | Tuned beats base on held-out |
-| **5** | Gradio demo, samples, Hindi toggle, evidence pack | Demo works logged out |
-| **6** | HF + Kaggle release, model card, repro | Links public and tested |
-| **7** | Idea description, video, submission | Submitted by 16 Dec |
+| Split | Rows used | What it tests |
+|---|---:|---|
+| `test_in` | 35 stratified | Same renderer as training; in-generator |
+| `test_out` | **30 (all)** | Separate adversarial renderer; never trained on |
+| `clean_control` | 34 stratified | False positives on clean payslips |
 
-The Stage 3 baseline is documented in [`docs/GO_NO_GO.md`](docs/GO_NO_GO.md): the regex baseline is perfect on the clean template and fails on the adversarial layout, which is the model's real job. The exact Adaption upload/training/eval commands are in [`docs/ADAPTION-RUNBOOK.md`](docs/ADAPTION-RUNBOOK.md).
+The adversarial renderer is totals-first, uses different labels and a different
+amount format. It is still synthetic: it tests renderer generalization, not real
+OCR. The tuned rows are stratified samples; the 30-row adversarial set is run in
+full. Baseline rows are full splits unless noted.
 
-## Results so far
+**Metrics:** finding F1 (micro over error types), numeric-field F1 (basic, DA,
+gross, net, overtime hours; ₹1 tolerance), rupee MAE on the total underpayment,
+exact-total match, JSON validity, clean false-positive rate, and `pay_date`
+accuracy. UAN/bank are redacted in the demo and not scored.
 
-| System | Split | Numeric-field F1 | Finding F1 | Rupee MAE | Clean FP |
-|---|---|---:|---:|---:|---:|
-| Rule engine (structured input) | — | 1.00 | 1.00 | ₹0 | 0.00 |
-| Regex parser + rules | `test_in` | 1.00 | 1.00 | ₹0 | 0.00 |
-| Regex parser + rules | `test_out` (adversarial) | 0.00 | 0.00 | ₹631.70 | 0.00 |
-| Qwen3-4B proxy | `test_in` | 1.00 | 0.286 | ₹0 | 1.00 |
-| Qwen3-4B proxy | `test_out` (adversarial) | 0.919 | 0.00 | ₹696.37 | 1.00 |
-| Tuned Qwen3.5-4B + rules | `test_in` | 1.00 | 1.00 | ₹0 | 0.00 |
-| Tuned Qwen3.5-4B + rules | `test_out` (adversarial) | 0.988 | 0.952 | ₹3.56 | 0.00 |
-| Tuned Qwen3.5-4B + rules | `clean_control` | 1.00 | n/a | ₹0 | 0.00 |
+### Results
 
-The regex parser is perfect on its own template and fails on the adversarial layout. The 4B proxy extracts numbers but misses `pay_date`, so Form V flags clean payslips. That gap is the fine-tune’s job. The tuned model recovers all 20 core findings (F1 0.952) with exact totals on 93% of rows and a ₹3.56 mean error; the illustrative minimum-wage check is off by default because it false-positives when the prompt omits state/zone/skill. The platform’s 100–0 win-rate chart is a binary judge result, not the task metric (see the model card). UAN and bank account are redacted in the demo and are not part of the numeric-field score.
+| System | Split | Finding F1 | Numeric F1 | Rupee MAE | Exact total | Clean FP |
+|---|---|---:|---:|---:|---:|---:|
+| Rule engine (structured input) | — | 1.00 | 1.00 | ₹0 | 1.00 | 0.00 |
+| Regex parser + rules | `test_in` | 1.00 | 1.00 | ₹0 | 1.00 | 0.00 |
+| Regex parser + rules | `test_out` | 0.00 | 0.00 | ₹631.70 | 0.333 | 0.00 |
+| Qwen3-4B proxy | `test_in` | 0.286 | 1.00 | ₹0 | 1.00 | 1.00 |
+| Qwen3-4B proxy | `test_out` | 0.00 | 0.919 | ₹696.37 | 0.40 | 1.00 |
+| **Tuned Qwen3.5-4B + rules** | **`test_in`** | **1.00** | **1.00** | **₹0** | **1.00** | **0.00** |
+| **Tuned Qwen3.5-4B + rules** | **`test_out`** | **0.952** | **0.988** | **₹3.56** | **0.933** | **0.00** |
+| **Tuned Qwen3.5-4B + rules** | **`clean_control`** | **n/a** | **1.00** | **₹0** | **1.00** | **0.00** |
 
-## The model vs the rules
+**What the improvement is.** On the adversarial set, the tuned model moves
+finding F1 from **0.00 → 0.952**, numeric-field F1 from **0.919 → 0.988**, exact
+total from **0.40 → 0.933**, and clean false positives from **1.00 → 0.00**;
+rupee MAE falls from **₹696.37 → ₹3.56**. All 20 core six-type findings are
+recovered. All 30 adversarial rows are valid JSON at a 1050–1300 token cap; the gold
+completions run to ~980 tokens, which is why the platform's unexposed generation
+cap is a plausible explanation for its 0 win rate.
 
-PayHaq deliberately separates two jobs:
+**Known gaps.** Two overtime false positives remain; the illustrative
+minimum-wage check is opt-in because a prompt may omit zone/skill; the model can
+invent an employer/state when the prompt omits them. These are reported in the
+model card, not hidden.
 
-- **The model** reads messy payslips: extracts fields, localizes likely errors, and explains the finding. This is the fine-tuned Qwen3.5-4B model (LoRA, SFT).
-- **The rules engine** verifies the arithmetic and the statutory limits: PF, ESI, PT, overtime, Form V, plus an optional illustrative minimum-wage check. It is deterministic, testable, and auditable.
+## How PayHaq meets the judging criteria
 
-The model is not asked to do arithmetic it cannot verify. The rules engine is not asked to read a PDF. That division is the core design.
+The event's five criteria are quoted in
+[`research/adaptive-intelligence-challenge-2026-winning-project.md`](research/adaptive-intelligence-challenge-2026-winning-project.md).
 
-## Legal scope
+| # | Official criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | **Measurable performance improvement over baseline** | **Met** | Adversarial finding F1 **0.00 → 0.952**, numeric F1 **0.919 → 0.988**, exact total **0.40 → 0.933**, clean FP **1.00 → 0.00**, MAE **₹696.37 → ₹3.56**. `docs/MODEL_CARD.md`, `docs/GO_NO_GO.md`, `scripts/eval_tuned_mlx.py`. |
+| 2 | **Quality and originality of the adapted training dataset** | **Met** | 2,000 synthetic Karnataka payslips: 1,400 standard + 300 independent + 300 noisy; six error types + clean; exact labels from a payroll simulator and rule engine; 30-row out-of-generator adversarial set, 200 clean controls; 0 validation errors; no LLM-as-judge. `docs/DATA_CARD.md`, `src/payhaq/simulator/`. |
+| 3 | **Real-world applicability and impact** | **Met** | Worker-side audit for PF/ESI/PT/overtime/Form V; exact rupees, rule citation, ask-HR letter, evidence pack; Karnataka-first; synthetic-only privacy; live permanent browser demo. `docs/RULES.md`, `docs/ARCHITECTURE.md`. |
+| 4 | **Technical implementation and use of Adaptive Data, AutoScientist and Visualize** | **Met** | Raw Adaptive Data upload; AutoScientist SFT run; Measure/Visualize loss, LR, grad norm; exported training curve and coverage chart; deterministic rule engine; Pyodide and Gradio surfaces. Dataset `148b…`, run `f215…`, eval loss `0.0134`. |
+| 5 | **Open release quality and submission on Kaggle and Hugging Face** | **HF + GitHub + reproducibility met; Kaggle pending credentials** | HF adapter + model card, GitHub repo, release `v0.1.0` with adapter/dataset/video, data card, eval harness, 54 tests, one-command demo. Kaggle is staged at `artifacts/kaggle-payhaq`; upload needs `KAGGLE_USERNAME` / `KAGGLE_KEY`. `docs/KAGGLE.md`. |
 
-**Karnataka first.** The rule pack covers:
+**What a judge can verify in five minutes**
 
-- Code on Wages, 2019 (effective 21 Nov 2025) and the Code on Wages (Central) Rules, 2026 (8 May 2026)
-- Code on Social Security, 2020 (PF/ESI)
-- Karnataka Tax on Professions, Trades, Callings and Employments Act, 1976
-- Karnataka Shops and Commercial Establishments Act, 1961
-- Karnataka minimum wages notification dated 22 May 2026
-- Income-tax Act, 2025, Section 392 (TDS)
-- Digital Personal Data Protection Act, 2023
+1. Open the permanent browser demo and reproduce ₹3,816 on the PF sample.
+2. Read the results table and the baseline comparison.
+3. Open the HF model card and check the adapter files.
+4. Run `pytest -q` and `python scripts/eval_tuned_mlx.py --help`.
+5. Check the GitHub release: adapter, dataset, video, cards.
 
-**PayHaq is an audit assistant, not legal or tax advice.** Verify the current notification before relying on a finding. The rule pack is date-versioned; Karnataka and central rules can change.
+## Tech stack
 
-## Research
+| Layer | Choice |
+|---|---|
+| Extraction model | Qwen3.5-4B, PEFT LoRA, SFT |
+| Training | Adaption AutoScientist (3 iterations), 0-credit AdaptYourWorld voucher |
+| Local eval | `mlx-lm`, 4-bit MLX base, PEFT adapter attached as MLX LoRA |
+| Audit | Python 3.13, dataclasses, deterministic rules, regex parser, pytest |
+| Browser demo | Pyodide 0.28, vanilla HTML/CSS/JS, Vercel |
+| Full demo | Gradio 6.33, optional MLX tuned extractor |
+| Data | Python payroll simulator + error injector, JSONL |
+| Release | Hugging Face Hub, GitHub Actions/Releases, Kaggle (pending keys) |
+| Design | Instrument Serif + Atkinson Hyperlegible, custom ledger system |
 
-The full research package is in [`research/`](research/):
+## Reproducibility
 
-- `adaptive-intelligence-challenge-2026-winning-project.md` — the eight-idea research, council verdict, market evidence
-- `paystubguard-india-build-plan.md` — the active India build plan
-- `naming-decision.md` — the five-advisor naming council and conflict checks
-- `council-report-2026-12-09.html` — the visual council report
-- `council-transcript-2026-12-09.md` — the full advisor and peer-review transcript
-- `ideas-dossier.md` — the eight idea specs and scoring rubric
+```bash
+git clone https://github.com/j4yop/payhaq
+cd payhaq
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev,demo]"
 
-## License
+pytest -q                      # 54 tests
+ruff check .                   # clean
 
-MIT for the code. The research documents are provided for context; see [`LICENSE`](LICENSE).
+# Permanent browser demo (no server)
+cd web && python3 -m http.server 8899
+# open http://127.0.0.1:8899/app.html
 
-## Disclaimer
+# Full Gradio demo
+python -m payhaq.demo.app
+```
 
-PayHaq is a hackathon prototype. It is not a law firm, payroll processor, or tax adviser. Do not upload real payslips containing personal data to the public demo; use the synthetic samples.
+**Tuned evaluation** (Apple Silicon; downloads the 3 GB 4-bit base separately):
+
+```bash
+python scripts/eval_tuned_mlx.py \
+  --data data/test_out.jsonl \
+  --max-tokens 1100 \
+  --out artifacts/tuned_eval_out.json
+```
+
+**Training path:** the exact dataset upload, AutoScientist launch, download, and
+eval commands are in [`docs/ADAPTION-RUNBOOK.md`](docs/ADAPTION-RUNBOOK.md).
+**Kaggle:** [`docs/KAGGLE.md`](docs/KAGGLE.md).
+**Hosting:** [`docs/HOSTING.md`](docs/HOSTING.md).
+
+## Limitations and legal scope
+
+- **Synthetic data.** The training and eval payslips are generated; real
+  ADP/Zoho/Keka/greytHR layouts and OCR are out of scope for v0.
+- **Karnataka-first.** PT, minimum wages, and the Shops Act are state-specific;
+  other states need their own rule pack.
+- **No PDF/OCR yet.** The demo accepts pasted text or structured samples.
+- **Minimum wage is illustrative and opt-in.** A payslip may not carry zone or
+  skill category, so the default audit does not guess.
+- **TDS is a lead, not an audit.** Reconcile with Form 26AS/AIS.
+- **Admin-field hallucinations.** On prompts that omit employer/state/zone/skill,
+  the model can invent plausible values. The core rupee findings are unaffected;
+  the model card reports this.
+- **Platform chart.** Adaption's 100–0 binary judge is reported, not used as the
+  task metric; the local rule-engine eval is the evidence.
+- **Not legal or tax advice.** Verify the current notification and consult a
+  professional before making a claim.
+
+## Release status
+
+| Artifact | Status |
+|---|---|
+| Code | Public: https://github.com/j4yop/payhaq |
+| GitHub release | Public: adapter, dataset, video: https://github.com/j4yop/payhaq/releases/tag/v0.1.0 |
+| Hugging Face | Public: https://huggingface.co/j4yop/payhaq-audit-4b |
+| Permanent browser demo | Live: https://payhaq-web.vercel.app/app.html |
+| Full Gradio demo | Temporary share: https://74f1c825d583311576.gradio.live |
+| Kaggle | **Pending credentials**; staged and automated in `scripts/publish_kaggle.py` |
+
+## License and credits
+
+- Code: MIT (`LICENSE`).
+- Synthetic data: CC BY 4.0.
+- Adapter: Apache-2.0 (inherits the Qwen3.5-4B base license).
+- Fonts: Instrument Serif and Atkinson Hyperlegible (SIL OFL).
+- Built by Jay Gopal Tripathy ([@j4yop](https://github.com/j4yop)) for the
+  Adaptive Intelligence Challenge 2026.
+- Research, council, and naming record: [`research/`](research/).
+
+**PayHaq is an audit assistant, not a law firm, payroll processor, or tax
+adviser.** Use synthetic samples in the public demo. Do not paste real PII.
