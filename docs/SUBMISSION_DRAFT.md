@@ -1,6 +1,6 @@
 # PayHaq — HackCulture Submission Draft
 
-> **Status:** final. SFT 3/3 (eval loss `0.0134`); tuned eval complete; HF adapter and permanent browser demo are live. Kaggle is the only optional gap (needs `KAGGLE_USERNAME` / `KAGGLE_KEY`); the GitHub release mirrors the adapter, dataset, and video.
+> **Status:** final. SFT 3/3 (eval loss `0.0134`); tuned eval complete; HF adapter, Kaggle dataset, GitHub release, and permanent browser demo are all live.
 
 ---
 
@@ -105,7 +105,7 @@ The permanent browser demo covers the same deterministic audit and findings tabl
 ## 9. Open release
 
 - Hugging Face: https://huggingface.co/j4yop/payhaq-audit-4b
-- Kaggle: pending keys; GitHub mirror: https://github.com/j4yop/payhaq/releases/tag/v0.1.0
+- Kaggle: https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit
 - Browser demo: https://payhaq-web.vercel.app/app.html
 - Video: https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4
 - GitHub: https://github.com/j4yop/payhaq
@@ -133,7 +133,7 @@ The full script and the recording tool are in `scripts/record_demo.mjs`.
 | Field | Value |
 |---|---|
 | Briefly describe your idea | §2–§7 above |
-| Kaggle link | Pending keys; GitHub release mirror |
+| Kaggle link | https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit |
 | Hugging Face link | https://huggingface.co/j4yop/payhaq-audit-4b |
 | GitHub | https://github.com/j4yop/payhaq |
 | Social links | Optional; not used |
@@ -143,7 +143,7 @@ The full script and the recording tool are in `scripts/record_demo.mjs`.
 
 - [x] Tuned eval table filled.
 - [x] HF model card public, weights available.
-- [ ] Kaggle model/dataset public.
+- [x] Kaggle dataset public: https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit
 - [x] Browser demo public and tested logged out.
 - [x] Demo video produced (34.6 s) and attached to the GitHub release.
 - [x] Idea description final; out-of-generator gap reported.

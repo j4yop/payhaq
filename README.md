@@ -10,6 +10,7 @@ It also surfaces TDS and tax-break leads for a second look.
 - **Permanent browser demo:** https://payhaq-web.vercel.app/app.html
 - **Landing page:** https://payhaq-web.vercel.app
 - **Hugging Face model:** https://huggingface.co/j4yop/payhaq-audit-4b
+- **Kaggle dataset:** https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit
 - **GitHub release:** https://github.com/j4yop/payhaq/releases/tag/v0.1.0
 - **Full Gradio demo:** https://74f1c825d583311576.gradio.live (temporary share; the browser demo is permanent)
 - **Demo video:** https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4
@@ -270,7 +271,7 @@ The event's five criteria are quoted in
 | 2 | **Quality and originality of the adapted training dataset** | **Met** | 2,000 synthetic Karnataka payslips: 1,400 standard + 300 independent + 300 noisy; six error types + clean; exact labels from a payroll simulator and rule engine; 30-row out-of-generator adversarial set, 200 clean controls; 0 validation errors; no LLM-as-judge. `docs/DATA_CARD.md`, `src/payhaq/simulator/`. |
 | 3 | **Real-world applicability and impact** | **Met** | Worker-side audit for PF/ESI/PT/overtime/Form V; exact rupees, rule citation, ask-HR letter, evidence pack; Karnataka-first; synthetic-only privacy; live permanent browser demo. `docs/RULES.md`, `docs/ARCHITECTURE.md`. |
 | 4 | **Technical implementation and use of Adaptive Data, AutoScientist and Visualize** | **Met** | Raw Adaptive Data upload; AutoScientist SFT run; Measure/Visualize loss, LR, grad norm; exported training curve and coverage chart; deterministic rule engine; Pyodide and Gradio surfaces. Dataset `148b…`, run `f215…`, eval loss `0.0134`. |
-| 5 | **Open release quality and submission on Kaggle and Hugging Face** | **HF + GitHub + reproducibility met; Kaggle pending credentials** | HF adapter + model card, GitHub repo, release `v0.1.0` with adapter/dataset/video, data card, eval harness, 54 tests, one-command demo. Kaggle is staged at `artifacts/kaggle-payhaq`; upload needs `KAGGLE_USERNAME` / `KAGGLE_KEY`. `docs/KAGGLE.md`. |
+| 5 | **Open release quality and submission on Kaggle and Hugging Face** | **Met** | HF adapter + model card, Kaggle dataset (adapter + all five data splits + cards + eval harness), GitHub repo, release `v0.1.0` with adapter/dataset/video, data card, eval harness, 54 tests, one-command demo. Kaggle: https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit · `docs/KAGGLE.md`. |
 
 **What a judge can verify in five minutes**
 
@@ -278,7 +279,8 @@ The event's five criteria are quoted in
 2. Read the results table and the baseline comparison.
 3. Open the HF model card and check the adapter files.
 4. Run `pytest -q` and `python scripts/eval_tuned_mlx.py --help`.
-5. Check the GitHub release: adapter, dataset, video, cards.
+5. Check the GitHub release and the Kaggle dataset: adapter, all five splits,
+   video, cards.
 
 ## Tech stack
 
@@ -291,7 +293,7 @@ The event's five criteria are quoted in
 | Browser demo | Pyodide 0.28, vanilla HTML/CSS/JS, Vercel |
 | Full demo | Gradio 6.33, optional MLX tuned extractor |
 | Data | Python payroll simulator + error injector, JSONL |
-| Release | Hugging Face Hub, GitHub Actions/Releases, Kaggle (pending keys) |
+| Release | Hugging Face Hub, Kaggle Datasets, GitHub Actions/Releases |
 | Design | Instrument Serif + Atkinson Hyperlegible, custom ledger system |
 
 ## Reproducibility
@@ -355,7 +357,7 @@ eval commands are in [`docs/ADAPTION-RUNBOOK.md`](docs/ADAPTION-RUNBOOK.md).
 | Hugging Face | Public: https://huggingface.co/j4yop/payhaq-audit-4b |
 | Permanent browser demo | Live: https://payhaq-web.vercel.app/app.html |
 | Full Gradio demo | Temporary share: https://74f1c825d583311576.gradio.live |
-| Kaggle | **Pending credentials**; staged and automated in `scripts/publish_kaggle.py` |
+| Kaggle | Public: adapter, all five splits, cards, eval harness: https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit |
 
 ## License and credits
 

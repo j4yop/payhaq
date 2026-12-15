@@ -4,8 +4,8 @@ The Hugging Face model is already public. This script builds a Kaggle-ready
 dataset containing the synthetic payslips, the LoRA adapter, the model card,
 the data card, the eval harness, and the training metadata.
 
-Dry run by default. With `--execute` it calls the Kaggle CLI, which needs
-`KAGGLE_USERNAME` and `KAGGLE_KEY` (or ~/.kaggle/kaggle.json).
+Dry run by default. With `--execute` it calls the Kaggle CLI, which needs a
+Kaggle API token in `KAGGLE_API_TOKEN` or `~/.kaggle/access_token`.
 
     python scripts/publish_kaggle.py
     python scripts/publish_kaggle.py --execute
@@ -26,7 +26,7 @@ DATA = ROOT / "data"
 ADAPTER = ROOT / "artifacts" / "best-checkpoint"
 
 DATASET_METADATA = {
-    "title": "PayHaq — Karnataka payslip audit dataset + Qwen3.5-4B LoRA",
+    "title": "PayHaq — Karnataka payslip audit dataset",
     "id": "j4yop/payhaq-karnataka-payslip-audit",
     "licenses": [{"name": "CC-BY-4.0"}],
     "description": (
@@ -49,7 +49,8 @@ adapter itself, and the evaluation harness.
 ## Contents
 
 - `train.jsonl`, `dev.jsonl`, `test_in.jsonl`, `test_out.jsonl`, `clean_control.jsonl`
-- `adapter/` — PEFT LoRA adapter for Qwen3.5-4B (Apache-2.0 base license)
+- `adapter_model.safetensors`, `adapter_config.json`, tokenizer files — PEFT LoRA
+  adapter for Qwen3.5-4B (Apache-2.0 base license)
 - `MODEL_CARD.md`, `DATA_CARD.md`, `GO_NO_GO.md`
 - `eval_tuned_mlx.py` — local Apple Silicon evaluation
 - `training_run.json` — run and dataset IDs, hyperparameters, loss
@@ -82,23 +83,24 @@ Synthetic data only. This is an audit assistant, not legal or tax advice.
 
 
 def build() -> None:
+    DATASET_METADATA["id"] = (
+        f"{resolve_username(required=False) or 'j4yop'}/payhaq-karnataka-payslip-audit"
+    )
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    (OUT / "data").mkdir()
-    (OUT / "adapter").mkdir()
 
     for name in ("train.jsonl", "dev.jsonl", "test_in.jsonl", "test_out.jsonl", "clean_control.jsonl"):
         source = DATA / name
         if not source.exists():
             raise SystemExit(f"missing data/{name}; run the dataset generation first")
-        shutil.copy2(source, OUT / "data" / name)
+        shutil.copy2(source, OUT / name)
 
     if not ADAPTER.exists():
         raise SystemExit(f"missing adapter: {ADAPTER}")
     for path in ADAPTER.iterdir():
         if path.is_file() and path.name != "README.md":
-            shutil.copy2(path, OUT / "adapter" / path.name)
+            shutil.copy2(path, OUT / path.name)
 
     for name in ("MODEL_CARD.md", "DATA_CARD.md", "GO_NO_GO.md"):
         shutil.copy2(ROOT / "docs" / name, OUT / name)
@@ -132,16 +134,36 @@ def load_kaggle_env() -> None:
     for line in env_path.read_text(encoding="utf-8").splitlines():
         if line.startswith(("KAGGLE_USERNAME=", "KAGGLE_KEY=")):
             key, value = line.split("=", 1)
-            os.environ.setdefault(key.strip(), value.strip())
+            value = value.strip()
+            if value:
+                os.environ.setdefault(key.strip(), value)
+
+
+def resolve_username(required: bool = True) -> str:
+    """Read the Kaggle username from the env or ~/.kaggle/kaggle.json."""
+    load_kaggle_env()
+    username = os.environ.get("KAGGLE_USERNAME", "").strip()
+    if not username:
+        config = Path.home() / ".kaggle" / "kaggle.json"
+        if config.exists():
+            try:
+                username = str(json.loads(config.read_text()).get("username", "")).strip()
+            except (json.JSONDecodeError, OSError):
+                username = ""
+    if not username and required:
+        raise SystemExit(
+            "No Kaggle username. Add KAGGLE_USERNAME/KAGGLE_KEY to .env "
+            "or put kaggle.json in ~/.kaggle/."
+        )
+    return username
 
 
 def publish() -> None:
-    load_kaggle_env()
-    kaggle = shutil.which("kaggle")
-    if not kaggle:
+    resolve_username()
+    kaggle = shutil.which("kaggle") or "/opt/anaconda3/bin/kaggle"
+    if not Path(kaggle).exists():
         raise SystemExit("kaggle CLI not found; pip install kaggle and add credentials")
-    if not (OUT / "dataset-metadata.json").exists():
-        build()
+    build()
     print("Uploading a new Kaggle dataset …")
     result = subprocess.run(
         [kaggle, "datasets", "create", "-p", str(OUT)],
@@ -173,7 +195,7 @@ def main() -> None:
     if args.execute:
         publish()
     else:
-        print("Dry run. Add --execute after Kaggle credentials are set.")
+        print("Dry run. Add --execute to upload; needs a Kaggle API token.")
 
 
 if __name__ == "__main__":

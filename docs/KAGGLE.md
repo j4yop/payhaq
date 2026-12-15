@@ -1,47 +1,25 @@
 # Kaggle release
 
-The Hugging Face model is already public:
-**https://huggingface.co/j4yop/payhaq-audit-4b**
+**Public dataset:** https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit
 
-Kaggle is the one remaining release field because it needs Kaggle API
-credentials. The release is fully staged; upload is one command.
+Published 15 Dec 2026. Public, searchable logged out. It contains:
 
-## What is staged
+- `adapter_model.safetensors`, `adapter_config.json`, tokenizer and processor files
+  (Qwen3.5-4B PEFT LoRA)
+- `train.jsonl`, `dev.jsonl`, `test_in.jsonl`, `test_out.jsonl`,
+  `clean_control.jsonl`
+- `MODEL_CARD.md`, `DATA_CARD.md`, `GO_NO_GO.md`, `README.md`
+- `eval_tuned_mlx.py`, `training_run.json`, `trainer_state.json`
 
-`python scripts/publish_kaggle.py` builds `artifacts/kaggle-payhaq/`:
+License: data CC-BY-4.0; adapter Apache-2.0 (inherits the Qwen base); code MIT.
 
-```text
-dataset-metadata.json
-README.md
-train.jsonl
-dev.jsonl
-test_in.jsonl
-test_out.jsonl
-clean_control.jsonl
-adapter/                 # Qwen3.5-4B PEFT LoRA, tokenizer, config
-MODEL_CARD.md
-DATA_CARD.md
-GO_NO_GO.md
-eval_tuned_mlx.py
-training_run.json
-```
+## Reproduce the upload
 
-The dataset is ~199 MB. License: data CC-BY-4.0, adapter Apache-2.0 (inherits
-the Qwen base), code MIT.
-
-## Add credentials
-
-Put these in `~/payhaq/.env` (never commit it):
-
-```bash
-KAGGLE_USERNAME=your_username
-KAGGLE_KEY=your_api_key
-```
-
-Create the key at **https://www.kaggle.com/settings/account → Create New Token**.
-Alternatively place `kaggle.json` at `~/.kaggle/kaggle.json`.
-
-## Publish
+`python scripts/publish_kaggle.py` builds `artifacts/kaggle-payhaq/` (~199 MB)
+with a flat layout. Authentication uses a Kaggle API token, which the current
+CLI stores at `~/.kaggle/access_token` (mode 600) or in `KAGGLE_API_TOKEN`.
+Do not use the legacy `kaggle.json` flow; Kaggle now issues `KGAT_…` access
+tokens.
 
 ```bash
 cd ~/payhaq
@@ -49,20 +27,30 @@ source .venv/bin/activate
 python scripts/publish_kaggle.py --execute
 ```
 
-Expected URL:
+The script reads `KAGGLE_USERNAME` from `.env` (or from the token), builds the
+dataset, and creates it. Two CLI behaviors matter:
 
-**https://www.kaggle.com/datasets/j4yop/payhaq-karnataka-payslip-audit**
+- `create` defaults to **private**; pass `-u` / `--public` to publish.
+- `create` **skips directories**; the staging script flattens the adapter and
+  data into the dataset root so every file uploads.
 
-If the dataset already exists, the script retries as a new version.
+If the dataset already exists, create a new version instead:
+
+```bash
+kaggle datasets version -p artifacts/kaggle-payhaq -m "PayHaq v0.1.0"
+```
 
 ## Verify
 
-- Open the URL logged out.
-- Check `README.md`, `adapter/`, and the five JSONL files are present.
-- Add the URL to `docs/SUBMISSION_DRAFT.md` and the HackCulture form.
+- Open the URL in a private window.
+- Confirm all five JSONL files and `adapter_model.safetensors` are present.
+- Confirm the dataset appears in `kaggle datasets list -s PayHaq` without `-m`
+  (public datasets are searchable; private ones are not).
+- `kaggle datasets status j4yeeh/payhaq-karnataka-payslip-audit` should print
+  `ready`.
 
-## Why this is the only gap
+## Links
 
-The challenge asks for both a Hugging Face and a Kaggle release. Hugging Face,
-GitHub, the browser demo, and the video are public. Kaggle cannot be created
-without the account credentials above; the upload itself is automated.
+- Code: https://github.com/j4yop/payhaq
+- Model: https://huggingface.co/j4yop/payhaq-audit-4b
+- Permanent demo: https://payhaq-web.vercel.app/app.html

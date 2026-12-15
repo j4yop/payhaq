@@ -10,9 +10,9 @@
 | Field | Required | PayHaq |
 |---|---|---|
 | Briefly describe your idea | Yes | §2 |
-| Kaggle link | Yes | Pending `KAGGLE_USERNAME` / `KAGGLE_KEY`; see §5 |
+| Kaggle link | Yes | https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit |
 | Hugging Face link | Yes | https://huggingface.co/j4yop/payhaq-audit-4b |
-| Project GitHub | Optional | `github.com/j4yop/payhaq` — private now, make public at submission |
+| Project GitHub | Optional | https://github.com/j4yop/payhaq — public |
 | Instagram / LinkedIn / X | Optional | Demo-video post, if accounts are available |
 | Additional URL | Optional | Browser demo: https://payhaq-web.vercel.app/app.html |
 
@@ -62,7 +62,7 @@ The recording script is `scripts/record_demo.mjs`; the title/end cards are rende
 
 - [x] Tuned eval finished; model card and README tuned rows filled.
 - [x] Hugging Face adapter/model card public.
-- [ ] Kaggle model/dataset public (needs `KAGGLE_USERNAME` / `KAGGLE_KEY`).
+- [x] Kaggle dataset public: https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit
 - [x] GitHub repo public; no secrets or PII in history.
 - [x] Permanent browser demo tested logged out; PF = ₹3,816, clean = ₹0.
 - [x] Video uploaded to the GitHub release; link works.
@@ -91,7 +91,7 @@ python scripts/build_space.py
 # then upload artifacts/space to the Space repo; see docs/DEPLOY.md
 ```
 
-Kaggle is the remaining credential gap. The release is staged; with keys, run `python scripts/publish_kaggle.py --execute` (see `docs/KAGGLE.md`). If it stays unavailable, submit the HF + GitHub + demo links and state the Kaggle release as pending rather than inventing a link.
+Kaggle is published: https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit. It contains the LoRA adapter, all five data splits, the model/data cards, the eval harness, and the training metadata. To reproduce the upload, run `python scripts/publish_kaggle.py --execute` (see `docs/KAGGLE.md`).
 
 ---
 
