@@ -53,4 +53,4 @@ kaggle datasets version -p artifacts/kaggle-payhaq -m "PayHaq v0.1.0"
 
 - Code: https://github.com/j4yop/payhaq
 - Model: https://huggingface.co/j4yop/payhaq-audit-4b
-- Permanent demo: https://payhaq-web.vercel.app/app.html
+- Permanent demo: https://payhaq.vercel.app/app.html

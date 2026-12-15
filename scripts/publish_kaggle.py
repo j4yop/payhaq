@@ -74,7 +74,7 @@ The 4B proxy baseline was at finding F1 0.00 and clean FP 1.00.
 
 - Code: https://github.com/j4yop/payhaq
 - Model: https://huggingface.co/j4yop/payhaq-audit-4b
-- Permanent demo: https://payhaq-web.vercel.app/app.html
+- Permanent demo: https://payhaq.vercel.app/app.html
 
 ## Disclaimer
 

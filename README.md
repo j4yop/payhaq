@@ -7,8 +7,8 @@ PF, ESI, professional tax, overtime, and Form V, and returns the exact rupees
 owed, the rule that applies, an ask-HR letter, and a downloadable evidence pack.
 It also surfaces TDS and tax-break leads for a second look.
 
-- **Permanent browser demo:** https://payhaq-web.vercel.app/app.html
-- **Landing page:** https://payhaq-web.vercel.app
+- **Permanent browser demo:** https://payhaq.vercel.app/app.html
+- **Landing page:** https://payhaq.vercel.app
 - **Hugging Face model:** https://huggingface.co/j4yop/payhaq-audit-4b
 - **Kaggle dataset:** https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit
 - **GitHub release:** https://github.com/j4yop/payhaq/releases/tag/v0.1.0
@@ -61,7 +61,7 @@ summary, the evidence pack, and an optional tuned-model extractor.
 
 ## Try it in 60 seconds
 
-1. Open **https://payhaq-web.vercel.app/app.html**.
+1. Open **https://payhaq.vercel.app/app.html**.
 2. Keep the **PF error** sample and press **Audit payslip**.
 3. Confirm the ledger: PF deducted `₹6,816.00`, lawful PF `₹3,000.00`, so
    **₹3,816.00** is owed. The rule is the Code on Social Security, 2020 and the
@@ -355,7 +355,7 @@ eval commands are in [`docs/ADAPTION-RUNBOOK.md`](docs/ADAPTION-RUNBOOK.md).
 | Code | Public: https://github.com/j4yop/payhaq |
 | GitHub release | Public: adapter, dataset, video: https://github.com/j4yop/payhaq/releases/tag/v0.1.0 |
 | Hugging Face | Public: https://huggingface.co/j4yop/payhaq-audit-4b |
-| Permanent browser demo | Live: https://payhaq-web.vercel.app/app.html |
+| Permanent browser demo | Live: https://payhaq.vercel.app/app.html |
 | Full Gradio demo | Temporary share: https://74f1c825d583311576.gradio.live |
 | Kaggle | Public: adapter, all five splits, cards, eval harness: https://www.kaggle.com/datasets/j4yeeh/payhaq-karnataka-payslip-audit |
 

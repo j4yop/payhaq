@@ -14,7 +14,7 @@
 | Hugging Face link | Yes | https://huggingface.co/j4yop/payhaq-audit-4b |
 | Project GitHub | Optional | https://github.com/j4yop/payhaq — public |
 | Instagram / LinkedIn / X | Optional | Demo-video post, if accounts are available |
-| Additional URL | Optional | Browser demo: https://payhaq-web.vercel.app/app.html |
+| Additional URL | Optional | Browser demo: https://payhaq.vercel.app/app.html |
 
 One submission only; no edits after submission.
 
@@ -34,7 +34,7 @@ One submission only; no edits after submission.
 >
 > **Stack:** synthetic payroll simulator, deterministic audit engine, Qwen3.5-4B LoRA SFT (3 AutoScientist iterations), Gradio demo, Hugging Face + Kaggle release.
 >
-> **Links:** [Hugging Face](https://huggingface.co/j4yop/payhaq-audit-4b) · [GitHub](https://github.com/j4yop/payhaq) · [Browser demo](https://payhaq-web.vercel.app/app.html) · [34.6s video](https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4)
+> **Links:** [Hugging Face](https://huggingface.co/j4yop/payhaq-audit-4b) · [GitHub](https://github.com/j4yop/payhaq) · [Browser demo](https://payhaq.vercel.app/app.html) · [34.6s video](https://github.com/j4yop/payhaq/releases/download/v0.1.0/payhaq-demo.mp4)
 >
 > **Disclaimer:** PayHaq is an audit assistant, not legal or tax advice. Karnataka-first; verify the current notification.
 

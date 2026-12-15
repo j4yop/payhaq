@@ -252,12 +252,12 @@ footer { display: none !important; }
 
 HEADER = """
 <div class="ph-masthead">
-  <a class="ph-brand" href="https://payhaq-web.vercel.app" target="_blank" rel="noreferrer">
+  <a class="ph-brand" href="https://payhaq.vercel.app" target="_blank" rel="noreferrer">
     <span class="ph-seal">P</span> PayHaq
   </a>
   <div class="ph-mast-links">
     <span class="ph-live"><i></i> Rules · Karnataka</span>
-    <a href="https://payhaq-web.vercel.app" target="_blank" rel="noreferrer">Project page</a>
+    <a href="https://payhaq.vercel.app" target="_blank" rel="noreferrer">Project page</a>
     <a href="https://github.com/j4yop/payhaq" target="_blank" rel="noreferrer">GitHub</a>
   </div>
 </div>

@@ -14,8 +14,8 @@ The app is a normal Gradio/Python process. It binds whatever the host provides:
 | **Hugging Face Spaces** | `https://huggingface.co/spaces/j4yop/payhaq-demo` | **PRO required** (402 on free) | No | HF PRO |
 | Render | `https://payhaq-demo.onrender.com` | Free tier (sleeps when idle) | No | Render account |
 | Railway / Fly.io | custom | Small | No | account |
-| **Vercel static demo** (live now) | `https://payhaq-web.vercel.app/app.html` | Free | No (rules only) | none |
-| Vercel landing page | `https://payhaq-web.vercel.app` | Free | Never | none |
+| **Vercel static demo** (live now) | `https://payhaq.vercel.app/app.html` | Free | No (rules only) | none |
+| Vercel landing page | `https://payhaq.vercel.app` | Free | Never | none |
 
 The **permanent** public demo is the Vercel/Pyodide build: the Python rule engine
 runs client-side, so there is no server to sleep or expire. The full Gradio UI
@@ -80,7 +80,7 @@ docker run -p 7860:7860 payhaq
 
 ## 4. Vercel static demo (live now)
 
-**https://payhaq-web.vercel.app/app.html**
+**https://payhaq.vercel.app/app.html**
 
 This is the permanent, no-server demo. `web/app.html` loads Pyodide, unpacks
 `web/pyhaq.zip`, and runs the same parser + rule engine in the browser. It is a
@@ -90,20 +90,22 @@ GitHub push cannot overwrite it.
 To update it:
 
 ```bash
-rm -rf /tmp/payhaq-web
-cp -R ~/payhaq/web /tmp/payhaq-web
-cd /tmp/payhaq-web
-vercel --prod --yes
+rm -rf /tmp/payhaq-deploy
+cp -R ~/payhaq/web /tmp/payhaq-deploy
+cd /tmp/payhaq-deploy
+vercel link --project payhaq --yes
+vercel deploy --prod --yes
 ```
 
-The stable project alias is `payhaq-web.vercel.app`; verify that it points at
-the new deployment with `vercel alias ls`.
+The canonical project is `payhaq`, aliased to **https://payhaq.vercel.app**.
+`payhaq-web.vercel.app` is a legacy mirror of the same build; do not deploy new
+work there. Verify the alias with `vercel alias ls`.
 
 ## Verify after deploy
 
 **Browser demo (permanent):**
 
-- Open `https://payhaq-web.vercel.app/app.html` logged out.
+- Open `https://payhaq.vercel.app/app.html` logged out.
 - PF sample: **₹3,816.00**, one finding.
 - Clean sample: **₹0.00**, no finding.
 - Overtime sample: **₹1,100.00**, one finding.
